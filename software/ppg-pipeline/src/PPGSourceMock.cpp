@@ -19,8 +19,6 @@ int red_signal_column = -1;
 int ir_signal_column = -1;
 bool has_red_channel = false;
 
-// Posição das colunas descoberta pelo cabeçalho; red_signal é opcional,
-// ir_signal é obrigatório (ver README, seção 4).
 bool find_signal_columns(const std::string& header) {
     std::stringstream header_stream(header);
     std::string column_name;
@@ -37,14 +35,12 @@ bool find_signal_columns(const std::string& header) {
     return ir_signal_column != -1;
 }
 
-// Mesmo caminho do CSV, com a extensão trocada por .meta.
 std::string derive_meta_path(const std::string& csv_path) {
     size_t dot = csv_path.find_last_of('.');
     std::string base = (dot == std::string::npos) ? csv_path : csv_path.substr(0, dot);
     return base + ".meta";
 }
 
-// nullopt se o arquivo não existir ou a chave não estiver presente.
 std::optional<std::string> read_meta_value(const std::string& meta_path, const std::string& key) {
     std::ifstream meta_file(meta_path);
     if (!meta_file.is_open()) {
@@ -64,13 +60,11 @@ std::optional<std::string> read_meta_value(const std::string& meta_path, const s
     return std::nullopt;
 }
 
-// 0 se a chave sample_rate_hz estiver ausente/inválida.
 int read_sample_rate_from_meta(const std::string& meta_path) {
     auto value = read_meta_value(meta_path, "sample_rate_hz");
     return value ? std::atoi(value->c_str()) : 0;
 }
 
-// Default true; false só se a chave valer "false" explicitamente.
 bool read_raw_intensity_from_meta(const std::string& meta_path) {
     auto value = read_meta_value(meta_path, "raw_intensity");
     return !value || *value != "false";
@@ -93,8 +87,7 @@ bool open_ppg_file() {
 
     return true;
 }
-
-} // namespace
+}
 
 PPGSourceInfo open_ppg_source() {
     if (!ppg_file_opened) {
@@ -130,7 +123,7 @@ std::optional<PPGSample> read_ppg_sample() {
 
     std::string line;
     if (!std::getline(ppg_file, line)) {
-        return std::nullopt; // fim do arquivo
+        return std::nullopt;
     }
 
     std::stringstream line_stream(line);

@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// NEWS2 e predição num só painel: a parte sólida é o escore calculado; a caixa hachurada e
-// tracejada, na cor exclusiva do modelo, é a predição — estimativa nunca parece medida.
 Box {
     id: panel
 
@@ -82,7 +80,6 @@ Box {
                 }
             }
 
-            // Região de detalhes: faixa de resposta e conduta do protocolo.
             Box {
                 width: parent.width - scoreBox.width - parent.spacing
                 height: parent.height
@@ -205,7 +202,6 @@ Box {
                 color: Theme.model
             }
 
-            // Botão de 30 px no desenho; a área de toque se estende até 60 × 60.
             Rectangle {
                 id: helpButton
                 anchors.right: parent.right

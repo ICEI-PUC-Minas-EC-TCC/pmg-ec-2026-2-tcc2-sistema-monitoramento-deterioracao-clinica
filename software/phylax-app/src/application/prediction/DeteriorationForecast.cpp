@@ -79,7 +79,6 @@ void DeteriorationForecast::recordPulseOximetry(
     {
         return;
     }
-    // 0 é leitura ainda não fechada pelo sensor, não medida
     if(heartRate > 0)
     {
         m_aggregator.add(ModelVital::HeartRate, heartRate);
@@ -121,8 +120,6 @@ void DeteriorationForecast::update(qint64 now)
     {
         return;
     }
-    // Os blocos perdidos com o equipamento desligado fecham vazios (o modelo repete o último
-    // valor conhecido, como no treino); só o último é avaliado.
     bool hasClosedBlock = false;
     while(now >= m_currentBlockStart + BlockMilliseconds)
     {
@@ -148,7 +145,6 @@ void DeteriorationForecast::closeBlock(qint64 blockStart)
     VitalsBlock block = m_aggregator.close(blockStart);
     if(blockStart < *m_monitoringStartedAt + StabilizationMilliseconds)
     {
-        // estabilização: as leituras não entram, mas a PA digitada segue para o próximo bloco
         if(const std::optional<double> pressure = block[ModelVital::SystolicPressure])
         {
             m_aggregator.add(ModelVital::SystolicPressure, *pressure);
@@ -159,12 +155,10 @@ void DeteriorationForecast::closeBlock(qint64 blockStart)
         block.values.begin(), block.values.end(),
         [](const std::optional<double>& value) { return value.has_value(); }
     );
-    // bloco vazio (sem dedo, equipamento desligado) não guarda nada: nem o O₂ entra sozinho
     if(!hasMeasurement)
     {
         return;
     }
-    // o estado de O₂ registrado vale para o bloco inteiro; sem registro, o modelo usa ar ambiente
     if(m_isOnSupplementalOxygen)
     {
         block[ModelVital::InspiredOxygenFraction] =
@@ -179,7 +173,6 @@ void DeteriorationForecast::closeBlock(qint64 blockStart)
 
 void DeteriorationForecast::requestRun(qint64 at)
 {
-    // uma execução ainda sem resposta (modelo lento) não é sobreposta: o bloco seguinte a cobre
     if(!m_predictor || m_pendingRunAt)
     {
         return;

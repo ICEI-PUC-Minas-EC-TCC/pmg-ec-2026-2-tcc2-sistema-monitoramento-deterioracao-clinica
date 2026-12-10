@@ -6,9 +6,6 @@
 #include <cstdint>
 #include <random>
 
-// PPG sintético com parâmetros conhecidos. A respiração modula o sinal das três formas que o
-// processador procura: linha de base (RIIV), amplitude do pulso (RIAV) e FC (arritmia sinusal
-// respiratória, RIFV). A razão R entre as perfusões do vermelho e do IR define a SpO₂.
 class SyntheticPpg
 {
 public:
@@ -40,7 +37,6 @@ public:
     }
 
 private:
-    // subida rápida na sístole, descida lenta com a incisura dicrótica
     static double pulseShape(double phase)
     {
         const double main = phase < 0.15 ? phase / 0.15 : std::exp(-(phase - 0.15) * 4.0);

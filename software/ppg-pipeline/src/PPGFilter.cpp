@@ -4,9 +4,8 @@
 namespace {
 
 constexpr double PI = 3.14159265358979323846;
-constexpr double BUTTERWORTH_Q = 0.70710678118654752; // 1/sqrt(2): resposta maximamente plana
-
-} // namespace
+constexpr double BUTTERWORTH_Q = 0.70710678118654752;
+}
 
 PPGBandpassFilter::PPGBandpassFilter(double low_cutoff_hz, double high_cutoff_hz, double sample_rate_hz)
     : highpass_(make_highpass(low_cutoff_hz, sample_rate_hz)),

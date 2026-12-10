@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Valor de um parâmetro do PPG: nome, unidade e procedência em cima; valor, tendência e
-// subescore embaixo. Fica à esquerda da curva (WaveRow, PulseOximetryRow).
 Rectangle {
     id: panel
 
@@ -83,7 +81,6 @@ Rectangle {
                 color: panel.parameterColor
             }
 
-            // Tendência: seta pisca junto com a leitura; o horário marca o início da direção.
             Column {
                 id: trend
                 anchors.right: badge.left

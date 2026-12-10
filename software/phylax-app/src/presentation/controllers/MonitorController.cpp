@@ -91,7 +91,6 @@ double clampedFraction(double value)
 {
     return std::clamp(value, 0.0, 1.0);
 }
-
 }
 
 MonitorController::MonitorController(
@@ -781,7 +780,6 @@ void MonitorController::refreshPredictionView()
     const qint64 nextRunAt = forecast.nextRunAt();
     const qint64 earliestResultAt = forecast.earliestResultAt();
     const bool isBeforeFirstResult = m_now < earliestResultAt;
-    // antes da primeira probabilidade a barra mede a 1 h 20 até a primeira execução; depois, o bloco de 5 min
     const double progress = isBeforeFirstResult
         ? double(m_now - forecast.monitoringStartedAt())
               / double(earliestResultAt - forecast.monitoringStartedAt())

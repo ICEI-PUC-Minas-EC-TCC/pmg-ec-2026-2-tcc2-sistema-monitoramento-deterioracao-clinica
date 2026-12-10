@@ -23,7 +23,6 @@ std::unique_ptr<AcquisitionTrace> traceFromEnvironment()
     }
     return trace;
 }
-
 }
 
 Max30102VitalSignsSource::Max30102VitalSignsSource(QObject* parent)
@@ -53,7 +52,6 @@ Max30102VitalSignsSource::Max30102VitalSignsSource(QObject* parent)
 
 Max30102VitalSignsSource::~Max30102VitalSignsSource()
 {
-    // sem start() a thread nunca roda e o finished que apagaria a aquisição não chega
     if(!m_acquisitionThread.isRunning() && !m_acquisitionThread.isFinished())
     {
         delete m_acquisition;

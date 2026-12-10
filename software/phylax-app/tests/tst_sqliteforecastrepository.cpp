@@ -14,10 +14,8 @@ VitalsBlock blockWithHeartRate(qint64 blockStart, double heartRate)
     block[ModelVital::Temperature] = 36.9;
     return block;
 }
-
 }
 
-// O que a predição precisa para continuar após um reinício fica no arquivo.
 class SqliteForecastRepositoryTest : public QObject
 {
     Q_OBJECT

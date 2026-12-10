@@ -2,9 +2,6 @@
 
 #include <QVector>
 
-// Direção de tendência de um sinal vital contínuo. Usa a mediana das últimas leituras para não
-// reagir ao ruído do sensor: a direção muda quando a mediana se afasta do último patamar por
-// pelo menos o limiar; "since" marca o início da direção atual.
 class TrendTracker
 {
 public:

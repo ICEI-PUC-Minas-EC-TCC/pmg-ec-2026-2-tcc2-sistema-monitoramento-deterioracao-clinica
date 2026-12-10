@@ -12,7 +12,6 @@ constexpr double AttackSeconds = 1.5;
 constexpr double ReleaseSeconds = 10.0;
 constexpr double Headroom = 1.4;
 constexpr int64_t WarmupSamples = 50;
-
 }
 
 RespirationDisplay::RespirationDisplay()
@@ -31,7 +30,6 @@ double RespirationDisplay::value(double invertedBaseline)
 {
     if(!m_isPrimed)
     {
-        // a 1ª seção parte no nível do sinal; a 2ª recebe a saída da 1ª, que já é zero
         m_highPass[0].settle(invertedBaseline);
         m_isPrimed = true;
     }
@@ -41,7 +39,6 @@ double RespirationDisplay::value(double invertedBaseline)
     ++m_sampleCount;
     if(m_sampleCount <= WarmupSamples)
     {
-        // o envelope parte do maior |x| do aquecimento, para não começar com ganho exagerado
         m_envelope = std::max(m_envelope, std::fabs(filtered));
         return 0.5;
     }

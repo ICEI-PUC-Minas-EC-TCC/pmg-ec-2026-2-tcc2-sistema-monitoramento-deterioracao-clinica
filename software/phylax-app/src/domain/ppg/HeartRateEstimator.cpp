@@ -10,7 +10,6 @@ namespace
 constexpr size_t IntervalHistory = 8;
 constexpr size_t MinimumIntervalsForRate = 3;
 constexpr double IntervalTolerance = 0.25;
-
 }
 
 void HeartRateEstimator::addInterval(double intervalSeconds)

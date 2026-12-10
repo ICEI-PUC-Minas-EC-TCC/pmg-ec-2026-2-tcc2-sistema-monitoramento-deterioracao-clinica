@@ -6,8 +6,6 @@
 namespace
 {
 
-// O dedo assentando no sensor gera um transitório que inflaria o limiar de picos: a amplitude
-// só é aprendida depois de 3 s de contato.
 constexpr int64_t WarmupSamples = 75;
 constexpr int PeakHalfWindow = 6;
 constexpr double AmplitudeDecayPerSample = 0.995;
@@ -16,7 +14,6 @@ constexpr double MinimumBeatIntervalSeconds = 0.3;
 constexpr double MaximumBeatIntervalSeconds = 2.0;
 constexpr size_t RecentFilteredCapacity = 80;
 constexpr double DcSmoothing = 0.02;
-
 }
 
 PulseWaveAnalyzer::PulseWaveAnalyzer()
@@ -89,7 +86,6 @@ std::optional<PulseWaveAnalyzer::Beat> PulseWaveAnalyzer::detectBeat()
         return std::nullopt;
     }
 
-    // vértice da parábola pelos vizinhos: resolução abaixo dos 40 ms de uma amostra
     const double before = m_recentFiltered[center - 1].infrared;
     const double after = m_recentFiltered[center + 1].infrared;
     const double curvature = before - 2.0 * candidate + after;

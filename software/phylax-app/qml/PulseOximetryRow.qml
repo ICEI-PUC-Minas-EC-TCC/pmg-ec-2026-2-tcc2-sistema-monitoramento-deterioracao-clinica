@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// FC e SpO₂ saem da mesma onda de pulso do oxímetro: os dois valores ficam empilhados à
-// esquerda e a pletismografia ocupa uma curva só, com a altura das duas linhas.
 Rectangle {
     id: row
 

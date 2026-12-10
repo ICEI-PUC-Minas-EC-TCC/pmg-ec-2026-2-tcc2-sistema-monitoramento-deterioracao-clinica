@@ -1,7 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Como funciona a predição: o que responde, quando roda, como agir e onde erra.
 Rectangle {
     id: modal
 

@@ -10,7 +10,6 @@ namespace
 constexpr double HorizontalSpan = 1000.0;
 constexpr double VerticalSpan = 100.0;
 constexpr double DotSize = 10.0;
-
 }
 
 TrendPlotItem::TrendPlotItem(QQuickItem* parent)

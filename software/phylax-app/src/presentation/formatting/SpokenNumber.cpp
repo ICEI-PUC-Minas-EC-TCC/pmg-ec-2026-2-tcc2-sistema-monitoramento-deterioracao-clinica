@@ -56,5 +56,4 @@ QString toPortuguese(int value)
     }
     return parts.join(QStringLiteral(" e "));
 }
-
 }

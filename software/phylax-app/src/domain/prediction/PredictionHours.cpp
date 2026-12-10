@@ -25,7 +25,6 @@ HourlyVitals lastValuesUntil(const std::vector<VitalsBlock>& blocks, qint64 bloc
     }
     return hour;
 }
-
 }
 
 std::vector<HourlyVitals> PredictionHours::endingWith(

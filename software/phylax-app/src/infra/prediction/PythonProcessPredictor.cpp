@@ -14,7 +14,6 @@
 namespace
 {
 
-// nomes dos sinais vitais no script, na ordem de ModelVital
 constexpr std::array<const char*, ModelVitalCount> VitalNames = {
     "Resp", "O2Sat", "SBP", "HR", "Temp", "FiO2"
 };
@@ -37,7 +36,6 @@ DeteriorationPrediction failure(const QString& error)
     prediction.error = error;
     return prediction;
 }
-
 }
 
 PythonProcessPredictor::PythonProcessPredictor(
@@ -104,7 +102,6 @@ DeteriorationPrediction PythonProcessPredictor::parseOutput(const QByteArray& ou
 void PythonProcessPredictor::predict(const std::vector<HourlyVitals>& hours, Completion completion)
 {
     auto* process = new QProcess(this);
-    // a conclusão é chamada uma vez só, venha do término, da falha ao iniciar ou do tempo limite
     auto finish = std::make_shared<Completion>(std::move(completion));
     const auto complete = [process, finish](const DeteriorationPrediction& prediction) {
         if(!*finish)

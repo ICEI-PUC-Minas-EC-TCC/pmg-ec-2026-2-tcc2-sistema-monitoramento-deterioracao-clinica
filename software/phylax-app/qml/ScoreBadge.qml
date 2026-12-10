@@ -1,6 +1,5 @@
 import QtQuick
 
-// Subescore do NEWS2 (0–3); -1 significa parâmetro sem dado.
 Box {
     id: badge
 

@@ -12,9 +12,6 @@ namespace
 constexpr int FrameMilliseconds = 33;
 constexpr int EraseAheadPixels = 16;
 constexpr double LineWidth = 2.0;
-// O sensor entrega amostras em rajadas (o PPG a cada 40 ms; a respiração a cada batimento,
-// ~0,8 s): a curva lê com atraso fixo para nunca alcançar a escrita, e ressincroniza se ficar
-// para trás demais.
 constexpr double LiveDelaySeconds = 0.4;
 constexpr int LiveMinimumDelaySamples = 8;
 constexpr double LiveMaximumLagSeconds = 3.0;
@@ -24,7 +21,6 @@ double gaussian(double phase, double center, double width)
     const double distance = (phase - center) / width;
     return std::exp(-distance * distance);
 }
-
 }
 
 WaveformItem::WaveformItem(QQuickItem* parent)

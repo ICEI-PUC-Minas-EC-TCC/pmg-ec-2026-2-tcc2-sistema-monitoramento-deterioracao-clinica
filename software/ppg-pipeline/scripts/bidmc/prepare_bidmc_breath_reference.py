@@ -1,52 +1,3 @@
-"""Gera, para cada registro da BIDMC e cada um dos dois anotadores, uma
-referência de FR derivada das anotações MANUAIS de respiração (ver
-data/bidmc/raw/bidmc##.breath) -- uma referência complementar, mais rigorosa
-que a coluna RESP do monitor (que já é validada separadamente, ver
-prepare_bidmc_data.py).
-
-## Formato das anotações
-
-Fonte principal: WFDB (bidmc##.breath), lido com wfdb.rdann(record, "breath").
-Cada marca tem uma posição (amostra, na taxa do sinal) e o campo aux_note vale
-"ann1" ou "ann2" -- os dois fluxos vêm intercalados, na ordem temporal, sem
-separação por posição no arquivo. Há também um CSV equivalente
-(bidmc_csv/bidmc_##_Breaths.csv, 1-based, um anotador por coluna), não usado
-aqui: conferência em 3 registros mostrou que o CSV tem algumas marcações
-extras de ann1 que não existem no WFDB (divergência pequena entre os formatos).
-
-## Referência gerada
-
-Para cada registro e cada anotador, a partir da SEGUNDA respiração anotada:
-    rr_instantanea[i] = 60 / (t[i] - t[i-1])   (rpm; t em segundos)
-posicionada no instante t[i] da própria respiração. t[i] vem da posição em
-amostras (lida do WFDB) dividida pela taxa REAL do registro, lida do cabeçalho
-bidmc##.hea (nunca um valor fixo) -- ver EXPECTED_SIGNAL_RATE_HZ, usado só
-para a mesma checagem de consistência já feita em prepare_bidmc_data.py.
-
-Gera, por registro e por anotador:
-
-  <out_dir>/bidmc##_reference_breath_ann1.csv   timestamp_abs, rr_ref
-  <out_dir>/bidmc##_reference_breath_ann2.csv   timestamp_abs, rr_ref
-
-timestamp_abs usa a MESMA data-base fixa de prepare_bidmc_data.py
-(TIMESTAMP_BASE, importada daquele módulo -- não redeclarada aqui, para as
-três referências de um mesmo registro ficarem no mesmo relógio fictício e
-permanecerem comparáveis).
-
-IMPORTANTE: como o núcleo de validação (scripts/common/ppg_validation.py,
-inalterado) agrega os pontos de referência que caem dentro de uma janela pela
-MEDIANA, a "FR da janela" vinda desta referência passa a ser a mediana das FR
-instantâneas das respirações anotadas dentro daquela janela de 60s -- não é
-um cálculo novo feito aqui, é simplesmente o que classify_windows já faz com
-qualquer referência de mais de uma amostra por janela.
-
-Ferramenta offline de preparação de dados (Python puro) — não faz parte do
-pipeline C++ embarcado, só alimenta a etapa de validação.
-
-Uso (rode a partir deste diretório, scripts/bidmc, ou ajuste --raw-dir/--out-dir):
-    python prepare_bidmc_breath_reference.py [registro ...] [--raw-dir DIR] [--out-dir DIR]
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -60,17 +11,13 @@ from prepare_bidmc_data import TIMESTAMP_BASE, TIMESTAMP_FORMAT, check_rate, fin
 EXPECTED_SIGNAL_RATE_HZ = 125
 ANNOTATORS = ("ann1", "ann2")
 
-
 def instantaneous_rr(breath_times_s):
-    """A partir da segunda respiração: 60 / intervalo até a anterior (rpm),
-    posicionado no instante da respiração atual. breath_times_s já ordenado."""
     times = np.asarray(sorted(breath_times_s))
     if len(times) < 2:
         return np.array([]), np.array([])
     intervals_s = np.diff(times)
     rr_rpm = 60.0 / intervals_s
     return times[1:], rr_rpm
-
 
 def prepare_record_breath_reference(record_id, raw_dir, out_dir):
     raw_dir = Path(raw_dir)
@@ -108,7 +55,6 @@ def prepare_record_breath_reference(record_id, raw_dir, out_dir):
 
     return info
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("records", nargs="*",
@@ -138,7 +84,6 @@ def main():
               f"ann2={info['ann2_n_breaths']} respiracoes ({info['ann2_n_instantaneous']} FR instantaneas)")
 
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

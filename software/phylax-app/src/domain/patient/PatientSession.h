@@ -52,8 +52,6 @@ struct ScoreLogEntry
     int intervalMinutes = 0;
 };
 
-// Registros de um monitoramento. Fora de um monitoramento nada é registrado: o monitor segue mostrando
-// sinais e escore ao vivo, mas não há log, histórico, evolução nem predição.
 struct PatientSession
 {
     PatientInfo patient;

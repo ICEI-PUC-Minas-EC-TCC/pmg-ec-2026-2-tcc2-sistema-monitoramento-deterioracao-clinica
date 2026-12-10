@@ -6,7 +6,6 @@ namespace
 {
 
 constexpr size_t WindowSamples = 50;
-
 }
 
 double PlethysmographyDisplay::value(double filteredInfrared)

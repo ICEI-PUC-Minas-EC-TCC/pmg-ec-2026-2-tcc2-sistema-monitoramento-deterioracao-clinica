@@ -8,9 +8,6 @@
 namespace
 {
 
-// As modulações só começam com o sinal já no platô (fim do aquecimento cardíaco, 3 s após o
-// contato): o degrau de 50k contagens do dedo encostando leva ~10 s para sair do passa-alta.
-// Depois disso, mais 5 s descartados e 32 s de janela.
 constexpr int WarmupSamples = 25;
 constexpr size_t WindowSamples = 160;
 constexpr int64_t EstimateEverySamples = 25;
@@ -18,15 +15,12 @@ constexpr double BeatGridStepSeconds = 1.0 / Ppg::RespirationSampleRateHz;
 constexpr double MinimumBreathHz = 0.13;
 constexpr double MaximumBreathHz = 0.6;
 constexpr double SpectrumStepHz = 0.005;
-// o pico tem que concentrar ao menos 25% da potência da banda a ±1,5 irpm dele
 constexpr double BreathPeakHalfWidthHz = 0.025;
 constexpr double MinimumBreathPeakPower = 0.25;
 constexpr double MinimumBeatsPerBreath = 4.0;
 constexpr int64_t HoldSamples = 100;
-// No registro real, a FR saltava entre picos vizinhos do espectro (8 → 23 → 12 → 34 irpm).
 constexpr double SpectrumUpdateWeight = 0.4;
 constexpr size_t MedianLength = 3;
-
 }
 
 void RespiratoryRateEstimator::Modulation::add(double value)
@@ -78,8 +72,6 @@ void RespiratoryRateEstimator::addRegularBeat(
         m_beatGridSeconds = beatSeconds;
         return;
     }
-    // Reamostra a 5 Hz por interpolação linear entre o batimento regular anterior e este:
-    // a série chega com um batimento de atraso, irrelevante para uma janela de 32 s.
     const RegularBeat previous = *m_lastRegularBeat;
     const double span = beatSeconds - previous.seconds;
     while(m_beatGridSeconds <= beatSeconds)
@@ -118,9 +110,6 @@ void RespiratoryRateEstimator::estimate(std::optional<int> heartRate)
     }
     const std::vector<double> baselineSpectrum = normalizedSpectrum(m_baseline.window);
 
-    // Amplitude e intervalo são amostrados uma vez por batimento: com menos de ~4 batimentos
-    // por respiração o espectro deles ganha um pico falso (subharmônica). Nessa faixa vale só
-    // a linha de base, amostrada sempre.
     const std::optional<double> baselineRate = breathRateFromSpectrum(baselineSpectrum);
     const bool hasFewBeatsPerBreath = baselineRate && heartRate
         && *heartRate / *baselineRate < MinimumBeatsPerBreath;
@@ -193,7 +182,6 @@ bool RespiratoryRateEstimator::publish(const std::vector<double>& spectrum)
 
 std::vector<double> RespiratoryRateEstimator::normalizedSpectrum(const std::deque<double>& window)
 {
-    // tira a reta de mínimos quadrados (resto de deriva) e aplica Hann antes da DFT
     const size_t length = window.size();
     const double center = (length - 1) / 2.0;
     double mean = 0.0;
@@ -251,7 +239,6 @@ std::optional<double> RespiratoryRateEstimator::breathRateFromSpectrum(
 {
     const auto peak = std::max_element(spectrum.begin(), spectrum.end());
     const size_t bin = size_t(peak - spectrum.begin());
-    // pico na borda é a encosta de algo fora da banda (deriva, ondas de Mayer), não respiração
     if(bin == 0 || bin + 1 >= spectrum.size())
     {
         return std::nullopt;

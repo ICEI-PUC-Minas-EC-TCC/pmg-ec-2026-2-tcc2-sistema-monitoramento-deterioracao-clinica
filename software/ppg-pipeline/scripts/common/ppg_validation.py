@@ -1,26 +1,10 @@
-"""Lógica de validação de parâmetros fisiológicos (FC, SpO2, FR, ...) — compartilhada
-por validate_heart_rate.py, validate_spo2.py e validate_respiratory_rate.py (ver
-README, seção 6). Ferramenta offline (Python puro), fora do pipeline C++.
-
-Cada janela cai em exatamente uma categoria: "comparavel" (status "aceita", com
-valor calculado e referência no intervalo), "descartada" (reprovada no controle de
-qualidade), "sem_calculo" (qualquer status diferente de "aceita", incluindo os
-status específicos da FR fundida: "artefato_periodo_pulso"/"estimativa_ausente"/
-"discordancia") ou "sem_referencia" ("aceita" com valor, mas sem referência no
-intervalo).
-"""
-
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-
 def resolve_start_time(value):
-    """Aceita uma data/hora diretamente, ou o caminho de um CSV com coluna
-    timestamp_abs (usa o timestamp da primeira linha — é assim que o CSV de PPG
-    preparado marca o início do registro)."""
     try:
         return pd.to_datetime(value)
     except Exception:
@@ -33,9 +17,7 @@ def resolve_start_time(value):
     first_row = pd.read_csv(path, usecols=["timestamp_abs"], nrows=1)
     return pd.to_datetime(first_row["timestamp_abs"].iloc[0])
 
-
 def derive_prefix(reference_csv_path, param_name):
-    """<id>_reference_prepared.csv -> <id>_<param_name> (ex.: <id>_hr, <id>_spo2)."""
     reference_name = Path(reference_csv_path).stem
     if reference_name.endswith("_reference_prepared"):
         encounter_id = reference_name[: -len("_reference_prepared")]
@@ -43,11 +25,7 @@ def derive_prefix(reference_csv_path, param_name):
         encounter_id = reference_name
     return f"{encounter_id}_{param_name}"
 
-
 def _load_windows(params_csv_path, start_time, window_duration_s=None):
-    """window_duration_s, quando passado, recalcula o início da janela a partir do
-    fim (end_abs - window_duration_s) em vez de usar start_time_s direto -- usado
-    pela FR, cuja janela real (60s) é maior que a exportada no CSV (30s)."""
     df = pd.read_csv(params_csv_path)
     df["end_abs"] = start_time + pd.to_timedelta(df["end_time_s"], unit="s")
     if window_duration_s is None:
@@ -56,12 +34,10 @@ def _load_windows(params_csv_path, start_time, window_duration_s=None):
         df["start_abs"] = df["end_abs"] - pd.to_timedelta(window_duration_s, unit="s")
     return df
 
-
 def _load_reference(reference_csv_path, ref_column):
     df = pd.read_csv(reference_csv_path, usecols=["timestamp_abs", ref_column])
     df["timestamp_abs"] = pd.to_datetime(df["timestamp_abs"])
     return df.sort_values("timestamp_abs").reset_index(drop=True)
-
 
 def classify_windows(windows_df, reference_df, *, value_column, status_column, ref_column,
                       extra_count_column=None):
@@ -126,7 +102,6 @@ def classify_windows(windows_df, reference_df, *, value_column, status_column, r
 
     return pd.DataFrame(columns)
 
-
 def summarize(detail_df):
     comparable = detail_df[detail_df["category"] == "comparavel"]
     n_total = len(detail_df)
@@ -166,13 +141,9 @@ def summarize(detail_df):
         "coverage_pct": 100 * n_comparavel / n_total if n_total else np.nan,
     }])
 
-
 def validate_parameter(params_csv_path, reference_csv_path, *, value_column, status_column,
                         ref_column, start_time, out_dir, out_prefix,
                         extra_count_column=None, window_duration_s=None):
-    """Carrega os CSVs, classifica janela a janela, resume em métricas e grava os
-    dois CSVs de saída. Retorna (detail_df, summary_df, detail_path, summary_path).
-    window_duration_s: ver _load_windows."""
     windows_df = _load_windows(params_csv_path, start_time, window_duration_s)
     reference_df = _load_reference(reference_csv_path, ref_column)
 

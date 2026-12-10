@@ -8,7 +8,6 @@ namespace {
 
 constexpr const char* DS18B20_FAMILY_PREFIX = "28-";
 constexpr const char* SAMPLE_W1_SLAVE_FILE = "../data/w1_slave_ok.txt";
-
 }
 
 std::optional<double> read_ds18b20_w1_slave(const std::string& w1_slave_path) {

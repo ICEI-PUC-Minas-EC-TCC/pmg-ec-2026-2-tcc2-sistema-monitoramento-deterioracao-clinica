@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Cobre a curva sem leitura válida: "AGUARDANDO DEDO" antes do primeiro contato, "MEDINDO" no
-// primeiro minuto de cada contato e "SEM SINAL", com a hora da última leitura, sem o dedo.
 Rectangle {
     id: overlay
 

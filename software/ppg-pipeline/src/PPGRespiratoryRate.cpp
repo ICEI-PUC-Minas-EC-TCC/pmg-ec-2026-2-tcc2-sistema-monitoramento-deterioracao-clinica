@@ -5,8 +5,6 @@
 
 namespace {
 
-// Grade uniforme de PPG_RESPIRATORY_RESAMPLE_RATE_HZ cobrindo [t_start, t_end]
-// (inclusive, até a tolerância de ponto flutuante).
 std::vector<double> build_resample_grid(double t_start, double t_end) {
     std::vector<double> grid;
     for (double t = t_start; t <= t_end + 1e-9; t += PPG_RESPIRATORY_RESAMPLE_PERIOD_S) {
@@ -15,7 +13,6 @@ std::vector<double> build_resample_grid(double t_start, double t_end) {
     return grid;
 }
 
-// Fora de [xs.front(), xs.back()], prende no valor da borda mais próxima.
 double linear_interpolate(const std::vector<double>& xs, const std::vector<double>& ys, double x) {
     if (x <= xs.front()) {
         return ys.front();
@@ -34,7 +31,6 @@ double linear_interpolate(const std::vector<double>& xs, const std::vector<doubl
     return ys[lower] + fraction * (ys[upper] - ys[lower]);
 }
 
-// Ver extract_frequency_modulation em PPGRespiratoryRate.hpp.
 double berger_instantaneous_rate(const std::vector<double>& beat_times, double t, double half_width_s) {
     double window_start = t - half_width_s;
     double window_end = t + half_width_s;
@@ -57,7 +53,6 @@ double berger_instantaneous_rate(const std::vector<double>& beat_times, double t
     return contribution_sum / (2.0 * half_width_s);
 }
 
-// Pressupõe as três estimativas já presentes (ver calculate_respiratory_rate).
 std::optional<double> fuse_respiratory_estimates(double amplitude_rpm, double frequency_rpm, double baseline_rpm) {
     double mean_rpm = (amplitude_rpm + frequency_rpm + baseline_rpm) / 3.0;
 
@@ -72,8 +67,7 @@ std::optional<double> fuse_respiratory_estimates(double amplitude_rpm, double fr
 
     return mean_rpm;
 }
-
-} // namespace
+}
 
 PPGRespiratorySignal extract_amplitude_modulation(const std::vector<PPGPeak>& peaks, PPGWindowView window,
                                                     int sample_rate_hz) {

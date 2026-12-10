@@ -11,7 +11,6 @@ constexpr qint64 Block = DeteriorationForecast::BlockMilliseconds;
 constexpr qint64 Minute = 60'000;
 constexpr qint64 MonitoringStart = 1'700'000'000'000;
 
-// Guarda cada pedido; o teste responde quando quiser, como o processo do modelo.
 class PendingPredictor : public DeteriorationPredictor
 {
 public:
@@ -52,9 +51,6 @@ void measureBlock(DeteriorationForecast& forecast, int heartRate)
     }
 }
 
-// Mede e fecha os blocos de first a last (o bloco k fecha em MonitoringStart + k × 5 min) com
-// FC 60 + k. Os pedidos ao modelo são respondidos sem probabilidade, menos o do último bloco,
-// que fica pendente.
 void closeBlocks(DeteriorationForecast& forecast, PendingPredictor& predictor, int first, int last)
 {
     for(int block = first; block <= last; ++block)
@@ -67,13 +63,8 @@ void closeBlocks(DeteriorationForecast& forecast, PendingPredictor& predictor, i
         }
     }
 }
-
 }
 
-// A predição durante o monitoramento: 20 min de estabilização sem gravar, depois um bloco de 5 min
-// fechado com a mediana de cada sinal vital, um pedido ao modelo por bloco a partir de 1 h 20, com
-// o bloco de 1 h antes (t-1) e o que acabou de fechar (t), resposta assíncrona e retomada depois
-// de reiniciar o equipamento.
 class DeteriorationForecastTest : public QObject
 {
     Q_OBJECT
@@ -111,7 +102,6 @@ void DeteriorationForecastTest::test_closedBlockCarriesTheMedianOfEachVital()
     QCOMPARE(block[ModelVital::HeartRate], 81.0);
     QCOMPARE(block[ModelVital::SystolicPressure], 118.0);
     QCOMPARE(block[ModelVital::Temperature], 36.8);
-    // sem registro de O₂, o modelo usa ar ambiente por conta própria
     QVERIFY(!block[ModelVital::InspiredOxygenFraction]);
 }
 
@@ -165,7 +155,6 @@ void DeteriorationForecastTest::test_firstRunAtOneHourTwentyThenOneEveryFiveMinu
 
     closeBlocks(forecast, predictor, 1, 18);
 
-    // à 1 h 20, com 1 h de blocos (de 0:20 a 1:20): t-1 é o primeiro e t, o último
     QCOMPARE(predictor.requests.size(), size_t(3));
     QCOMPARE(predictor.requests.front().size(), size_t(2));
     QCOMPARE(predictor.requests.front()[0].hourStart, MonitoringStart + 20 * Minute);
@@ -181,7 +170,6 @@ void DeteriorationForecastTest::test_runGetsTheBlockOneHourBeforeAndTheLatestOne
 
     closeBlocks(forecast, predictor, 1, 30);
 
-    // às 2 h 30: t-1 é o bloco [1:25, 1:30) e t, o bloco [2:25, 2:30)
     const std::vector<HourlyVitals>& hours = predictor.requests.back();
     QCOMPARE(hours.size(), size_t(2));
     QCOMPARE(hours[0].hourStart, MonitoringStart + 85 * Minute);
@@ -238,7 +226,6 @@ void DeteriorationForecastTest::test_blocksMissedWhileOffAreNotStoredAndAskedOnc
 
     QCOMPARE(forecast.blocks().size(), size_t(12));
     QCOMPARE(predictor.requests.size(), size_t(2));
-    // t [1:55, 2:00) não foi medido: repete o último bloco medido, o de 1:15
     QCOMPARE(predictor.requests.back().back().hourStart, MonitoringStart + 115 * Minute);
     QCOMPARE(predictor.requests.back().back()[ModelVital::HeartRate], 77.0);
     QCOMPARE(forecast.nextRunAt(), MonitoringStart + 25 * Block);
@@ -297,7 +284,6 @@ void DeteriorationForecastTest::test_resumesTheOpenMonitoringAfterRestart()
     QCOMPARE(startedAt, MonitoringStart);
     QCOMPARE(restarted.blocks().size(), size_t(21));
     QCOMPARE(restarted.lastRun()->probability, 0.41);
-    // o bloco gravado 1 h antes entra como t-1 no primeiro pedido depois do reinício
     QCOMPARE(predictor.requests.back().size(), size_t(2));
     QCOMPARE(predictor.requests.back()[0][ModelVital::HeartRate], 74.0);
     QCOMPARE(restarted.nextRunAt(), MonitoringStart + 26 * Block);

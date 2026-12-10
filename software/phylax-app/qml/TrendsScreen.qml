@@ -1,7 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Evolução desde a admissão: um parâmetro por linha, faixa sombreada = 0 ponto no NEWS2.
 Item {
     id: screen
 

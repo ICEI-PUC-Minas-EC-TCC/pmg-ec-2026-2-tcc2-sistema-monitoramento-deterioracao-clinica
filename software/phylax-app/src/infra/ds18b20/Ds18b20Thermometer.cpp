@@ -11,10 +11,7 @@
 namespace
 {
 
-// O DS18B20 devolve 85,000 °C quando é lido antes de completar uma conversão (valor de reset
-// do registrador): não é medida.
 constexpr double PowerOnResetCelsius = 85.0;
-
 }
 
 Ds18b20Thermometer::Ds18b20Thermometer(
@@ -41,15 +38,12 @@ void Ds18b20Thermometer::start()
     {
         return;
     }
-    // o timer vive na thread de leitura; o sinal emitido de lá chega enfileirado a quem está
-    // na thread principal
     auto* timer = new QTimer;
     timer->setInterval(m_intervalMilliseconds);
     timer->moveToThread(&m_thread);
     connect(&m_thread, &QThread::finished, timer, &QObject::deleteLater);
 
     const QString devicesDirectory = m_devicesDirectory;
-    // avisa uma vez quando o sensor some e uma vez quando volta, não a cada leitura
     const auto wasMissing = std::make_shared<bool>(false);
     const auto read = [this, devicesDirectory, wasMissing]() {
         const std::optional<double> celsius = readOnce(devicesDirectory);

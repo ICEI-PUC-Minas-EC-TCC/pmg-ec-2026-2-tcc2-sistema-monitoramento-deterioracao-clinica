@@ -1,10 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Rodapé alinhado à grade: Inserir PA, Novo paciente e Evolução (204 px cada) sob as curvas;
-// Silenciar e Modo noite sob o painel NEWS2 (372 px). No alarme de NEWS2, a faixa de alerta
-// ocupa de Evolução até a borda direita: som e modo noite não podem ser acionados, mas
-// Inserir PA e Novo paciente continuam. Novo paciente zera o histórico: só com o botão segurado. Perda de sensor não troca o rodapé — o aviso fica no topo.
 Item {
     id: bar
 

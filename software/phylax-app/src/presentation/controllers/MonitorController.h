@@ -8,10 +8,6 @@
 class MonitoringSession;
 class VitalSignsSource;
 
-// View-model da tela do monitor: traduz o estado da MonitoringSession em texto e tons para o
-// QML e repassa a ela as leituras da fonte de sinais vitais e os comandos da tela. Os mapas são
-// recalculados a cada tique de 500 ms (que também marca o piscar de 1 Hz) e notificados por um
-// único sinal. Toast e modo noturno são só de apresentação e ficam aqui.
 class MonitorController : public QObject
 {
     Q_OBJECT
@@ -58,7 +54,6 @@ public:
     Q_INVOKABLE void toggleNightMode();
     Q_INVOKABLE void wake();
     Q_INVOKABLE void recordManualEntry(int systolic, bool isOnSupplementalOxygen);
-    // oxygenChoice: -1 mantém o registro atual de O2, 0 ar ambiente, 1 O2 suplementar
     Q_INVOKABLE int projectedTotal(int systolic, int oxygenChoice) const;
     Q_INVOKABLE int pressureScore(int systolic) const;
     Q_INVOKABLE void startNewPatient();

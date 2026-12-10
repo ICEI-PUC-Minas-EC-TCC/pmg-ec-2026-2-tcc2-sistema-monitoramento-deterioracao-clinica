@@ -3,8 +3,6 @@
 #include <QColor>
 #include <QQuickPaintedItem>
 
-// Contorno tracejado ou duplo. A procedência do dado aparece na borda: sólida (medido),
-// dupla (registrado), tracejada (estimado ou ausente). Rectangle só desenha borda sólida.
 class FrameItem : public QQuickPaintedItem
 {
     Q_OBJECT

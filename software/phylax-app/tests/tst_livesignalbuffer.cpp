@@ -5,7 +5,6 @@
 #include <atomic>
 #include <thread>
 
-// A thread de aquisição escreve as curvas e a thread da interface as lê a cada quadro.
 class LiveSignalBufferTest : public QObject
 {
     Q_OBJECT
@@ -45,7 +44,6 @@ void LiveSignalBufferTest::test_readsOnlyTheSamplesStillInTheBuffer()
         buffer.append(index / 10.0);
     }
 
-    // restam as amostras 6 a 9; antes disso lê a mais antiga, depois disso a mais nova
     QCOMPARE(buffer.valueAt(0.0), 0.6);
     QCOMPARE(buffer.valueAt(7.0), 0.7);
     QCOMPARE(buffer.valueAt(50.0), 0.9);
@@ -53,8 +51,6 @@ void LiveSignalBufferTest::test_readsOnlyTheSamplesStillInTheBuffer()
 
 void LiveSignalBufferTest::test_readerSeesWrittenValuesWhileAnotherThreadWrites()
 {
-    // cada amostra vale o próprio índice / total: uma leitura da amostra k só pode dar k / total
-    // ou, se ela já saiu do buffer, uma amostra mais nova
     constexpr int SampleCount = 200000;
     LiveSignalBuffer buffer(64);
     std::atomic<bool> hasFinishedWriting = false;

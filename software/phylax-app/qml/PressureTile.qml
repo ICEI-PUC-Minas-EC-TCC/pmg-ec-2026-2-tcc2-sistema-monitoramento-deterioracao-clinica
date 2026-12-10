@@ -1,9 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// PA e ar/O₂ registrados pela enfermagem: o dado envelhece. A barra mede a idade relativa ao
-// intervalo que o protocolo exige para o escore atual; vencida, o valor fica riscado.
-// Só visualização: o registro entra pelo botão Inserir PA do rodapé.
 Box {
     id: tile
 

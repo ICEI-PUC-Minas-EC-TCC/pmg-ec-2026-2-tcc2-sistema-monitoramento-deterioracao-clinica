@@ -7,10 +7,8 @@ namespace
 {
 
 constexpr qint64 Start = 1'700'000'000'000;
-// o dedo encosta em Start: as leituras valem a partir do fim do minuto de medição
 constexpr qint64 Measured = Start + VitalSignsMonitor::StabilizationMilliseconds;
 
-// Responde na hora, com a probabilidade dada, e guarda as horas recebidas.
 class ImmediatePredictor : public DeteriorationPredictor
 {
 public:
@@ -52,10 +50,8 @@ QStringList eventTexts(const MonitoringSession& session)
     }
     return texts;
 }
-
 }
 
-// O monitoramento de um leito: leituras, NEWS2, log do monitoramento e LED/buzzer.
 class MonitoringSessionTest : public QObject
 {
     Q_OBJECT
@@ -131,7 +127,6 @@ void MonitoringSessionTest::test_logsScoreChangeAndAlarmDuringTheMonitoring()
     m_session->recordPulseOximetry(80, 97, 16, Measured);
     m_session->tick(Measured);
 
-    // FR 26 vale 3: parâmetro único em 3
     m_session->recordPulseOximetry(80, 97, 26, Measured + 1000);
     m_session->tick(Measured + 30'000);
 
@@ -259,13 +254,11 @@ void MonitoringSessionTest::test_logsAPredictionEveryFiveMinutesFromOneHourTwent
             session.tick(Start + minute * Minute);
         }
     };
-    // 20 min de estabilização e 1 h de blocos: a primeira predição sai à 1 h 20
     runUntil(0, 79);
     QVERIFY(!eventTexts(session).join('\n').contains(QStringLiteral("Predição 6 h")));
 
     runUntil(80, 80);
     QCOMPARE(predictor.lastHours.size(), size_t(2));
-    // a PA digitada na estabilização vale para t-1 e, repetida, para t
     QCOMPARE(predictor.lastHours[0][ModelVital::SystolicPressure], 105.0);
     QCOMPARE(predictor.lastHours[1][ModelVital::SystolicPressure], 105.0);
     runUntil(81, 85);

@@ -23,7 +23,6 @@ void feedWithoutFinger(PpgProcessor& processor, double seconds)
         processor.addSample({900, 700});
     }
 }
-
 }
 
 class PpgProcessorTest : public QObject
@@ -107,7 +106,6 @@ void PpgProcessorTest::test_oxygenSaturationFollowsRatio_data()
 {
     QTest::addColumn<double>("ratio");
     QTest::addColumn<int>("expectedSaturation");
-    // SpO₂ = -45,060·(kR)² + 30,354·(kR) + 94,845 (Maxim RD117), com o ganho k = 1,74 do sensor
     QTest::newRow("R 0,34 -> 97") << 0.34 << 97;
     QTest::newRow("R 0,40 -> 94") << 0.40 << 94;
     QTest::newRow("R 0,50 -> 87") << 0.50 << 87;

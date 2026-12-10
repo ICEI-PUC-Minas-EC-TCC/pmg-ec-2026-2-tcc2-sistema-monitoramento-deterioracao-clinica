@@ -5,8 +5,6 @@
 #include <array>
 #include <optional>
 
-// Sinais vitais que o modelo de predição usa, na ordem das colunas do treino (PhysioNet 2019:
-// Resp, O2Sat, SBP, HR, Temp, FiO2).
 enum class ModelVital
 {
     RespiratoryRate,
@@ -28,7 +26,6 @@ constexpr std::array<ModelVital, ModelVitalCount> AllModelVitals = {
     ModelVital::InspiredOxygenFraction
 };
 
-// A mediana de cada sinal vital num período; vazio quando nada foi medido nele.
 struct VitalsMedians
 {
     std::array<std::optional<double>, ModelVitalCount> values{};
@@ -40,14 +37,11 @@ struct VitalsMedians
     }
 };
 
-// Cinco minutos de sinais vitais: a unidade gravada no banco durante o monitoramento.
 struct VitalsBlock : VitalsMedians
 {
     qint64 start = 0;
 };
 
-// Uma hora de sinais vitais, como as linhas do treino: a entrada do modelo (o modelo repete o
-// último valor conhecido quando a hora está vazia).
 struct HourlyVitals : VitalsMedians
 {
     qint64 hourStart = 0;

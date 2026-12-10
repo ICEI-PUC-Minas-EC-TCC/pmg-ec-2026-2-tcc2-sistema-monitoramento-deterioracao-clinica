@@ -5,7 +5,6 @@
 #include <optional>
 #include <utility>
 
-// Registra no console as mudanças de LED e buzzer, no lugar do GPIO.
 class ConsoleAlarmIndicator : public AlarmIndicator
 {
 public:

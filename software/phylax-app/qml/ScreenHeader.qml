@@ -1,6 +1,5 @@
 import QtQuick
 
-// Cabeçalho das telas secundárias: voltar, título e área de ações à direita.
 Item {
     id: header
 

@@ -1,7 +1,5 @@
 import QtQuick
 
-// Ação destrutiva: só dispara se mantida pressionada por holdDuration. A barra preenche
-// enquanto o dedo está no botão; soltar antes cancela.
 Rectangle {
     id: button
 

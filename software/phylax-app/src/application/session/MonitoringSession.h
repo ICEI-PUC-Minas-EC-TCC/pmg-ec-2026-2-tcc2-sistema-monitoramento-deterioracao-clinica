@@ -9,11 +9,6 @@
 
 class AlarmIndicator;
 
-// O monitoramento de um leito: liga os casos de uso às leituras dos sensores, aos comandos da
-// enfermagem e ao relógio. O monitoramento começa sozinho quando o app abre e só recomeça com um
-// novo paciente. A cada tique fecha o NEWS2 assim que algum ponto muda (e de 30 em 30 s), grava uma amostra dos sinais por
-// minuto e pede a predição a cada bloco de 5 min fechado; registra no log as mudanças de escore,
-// os alarmes, o sensor e a predição; e acende LED e buzzer. As leituras do primeiro minuto de cada contato do dedo não entram (VitalSignsMonitor).
 class MonitoringSession
 {
 public:
@@ -25,25 +20,20 @@ public:
         AlarmIndicator& alarmIndicator
     );
 
-    // começa o monitoramento, ou retoma o gravado se o equipamento reiniciou, e fecha o 1º NEWS2
     void start(qint64 now);
     void tick(qint64 now);
 
     void recordPulseOximetry(int heartRate, int oxygenSaturation, int respiratoryRate, qint64 now);
     void recordTemperature(double celsius);
-    // false quando nada mudou
     bool recordFingerContact(bool hasFingerContact, qint64 now);
 
     News2Assessment::MuteChange toggleMute(qint64 now);
     void recordManualEntry(int systolic, bool isOnSupplementalOxygen, qint64 now);
-    // apaga o histórico do paciente anterior e recomeça o monitoramento a partir de agora
     void startNewPatient(qint64 now);
 
     void applyAlarmIndicator(qint64 now, bool isNightMode);
 
     News2::Inputs currentInputs() const;
-    // intervalo de aferição em vigor: com o NEWS2 incompleto, o menor entre o parcial e o do
-    // último completo
     int effectiveIntervalMinutes() const;
 
     const VitalSignsMonitor& vitals() const { return m_vitals; }

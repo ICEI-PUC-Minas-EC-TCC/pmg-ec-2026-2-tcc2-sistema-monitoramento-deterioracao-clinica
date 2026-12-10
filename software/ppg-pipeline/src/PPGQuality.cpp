@@ -31,8 +31,7 @@ double safe_ratio(double numerator, double denominator) {
 bool perfusion_index_in_range(double pi) {
     return pi >= PPG_QUALITY_MIN_PERFUSION_INDEX && pi <= PPG_QUALITY_MAX_PERFUSION_INDEX;
 }
-
-} // namespace
+}
 
 PPGPerfusionIndex calculate_perfusion_index(PPGWindowView window) {
     double red_ac = peak_to_peak_filtered(window, true);

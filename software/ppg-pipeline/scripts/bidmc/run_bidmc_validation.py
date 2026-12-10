@@ -1,41 +1,3 @@
-"""Roda o pipeline C++ sobre cada registro preparado da BIDMC (ver
-prepare_bidmc_data.py).
-
-Fase 1 (--phase 1, default): diagnósticos SEM calcular erro nem métrica contra
-a referência -- taxa de amostragem lida, escala do PPG, distribuição do Índice
-de Perfusão e % de janelas aprovadas pelo controle de qualidade, contagem de
-status de FC/FR, e confirmação de que as janelas exportadas cobrem 30s/60s com
-hop de 5s. Não chama scripts/common/ppg_validation.py nesta fase.
-
-Fase 2 (--phase 2): validação contra a referência, chamando
-scripts/common/ppg_validation.py (núcleo de validação, inalterado) para FC e
-para FR (valor fundido e as três modulações), em cada registro. Produz,
-por registro, MAE/viés/cobertura/contagens de status (debug_output/bidmc/
-<registro>/) e, agregado, duas formas de resumo em debug_output/bidmc/
-aggregate/: mediana do MAE por registro com intervalo interquartil (formato
-usado na literatura com a BIDMC), e métricas agrupando todas as janelas
-comparáveis de todos os registros (MAE/RMSE/viés/Pearson/Spearman/%erro/
-cobertura, via a mesma função summarize() do núcleo, não reimplementada aqui).
-
-Fase 3 (--phase 3): valida a FR (fundida + três modulações) contra as
-referências derivadas das anotações manuais de respiração (ver
-prepare_bidmc_breath_reference.py), reaproveitando os ppg_parameters.csv JÁ
-exportados pela Fase 2 -- o pipeline NÃO roda de novo. Grava em
-debug_output/bidmc/aggregate_breath_annotations/ (subpastas por registro +
-aggregate/), sem sobrescrever os resultados da Fase 2. Também compara as três
-referências entre si (RESP do monitor, anotador 1, anotador 2) usando o mesmo
-alinhamento de janela de 60s, via classify_windows com um status/valor
-"dummy" só para extrair a mediana de referência por janela independente do
-resultado do pipeline (ver reference_median_per_window).
-
-Ferramenta offline (Python puro) — não faz parte do pipeline C++ embarcado.
-
-Uso (rode a partir deste diretório, scripts/bidmc, ou ajuste os caminhos):
-    python run_bidmc_validation.py [registro ...] --phase 1
-    python run_bidmc_validation.py [registro ...] --phase 2
-    python run_bidmc_validation.py [registro ...] --phase 3
-"""
-
 import argparse
 import csv
 import os
@@ -49,17 +11,14 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
-from ppg_validation import (  # noqa: E402
+from ppg_validation import (
     _load_windows, _load_reference, classify_windows, resolve_start_time, summarize, validate_parameter,
 )
 
 BREATH_ANNOTATORS = ("ann1", "ann2")
 
-# Igual a PPG_WINDOW_SECONDS_MAX (include/PPG.hpp); ver validate_respiratory_rate.py.
 RR_WINDOW_DURATION_S = 60.0
 
-# Um parametro -> argumentos de validate_parameter(). "rr_fused" e o valor
-# fundido pelo Smart Fusion; as outras tres sao as modulacoes individuais.
 PARAMETERS = {
     "hr": dict(value_column="hr_value", status_column="hr_status", ref_column="hr_ref",
                extra_count_column="hr_peak_count", window_duration_s=None),
@@ -73,18 +32,15 @@ PARAMETERS = {
                          extra_count_column=None, window_duration_s=RR_WINDOW_DURATION_S),
 }
 
-
 def find_prepared_records(prepared_dir):
     prepared_dir = Path(prepared_dir)
     return sorted(p.name.removesuffix("_ppg_prepared.csv") for p in prepared_dir.glob("*_ppg_prepared.csv"))
-
 
 def read_meta_sample_rate(meta_path):
     for line in Path(meta_path).read_text().splitlines():
         if line.startswith("sample_rate_hz="):
             return int(line.split("=", 1)[1])
     return None
-
 
 def run_pipeline(tcc_binary, mock_file, param_export_path):
     env = os.environ.copy()
@@ -93,11 +49,9 @@ def run_pipeline(tcc_binary, mock_file, param_export_path):
     env["PPG_PARAM_EXPORT_PATH"] = str(param_export_path)
     return subprocess.run([str(tcc_binary)], env=env, capture_output=True, text=True)
 
-
 def read_params_csv(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
-
 
 def summarize_ppg_scale(ppg_csv_path):
     values = []
@@ -107,10 +61,8 @@ def summarize_ppg_scale(ppg_csv_path):
             values.append(float(row["ir_signal"]))
     return min(values), max(values), statistics.mean(values)
 
-
 def pct(numerator, denominator):
     return 100.0 * numerator / denominator if denominator else float("nan")
-
 
 def phase1_report(records, prepared_dir, out_dir, tcc_binary):
     prepared_dir = Path(prepared_dir)
@@ -223,17 +175,12 @@ def phase1_report(records, prepared_dir, out_dir, tcc_binary):
 
     return per_record, all_rows
 
-
 def median_iqr(values):
-    """Mediana e intervalo interquartil (p25,p75), ignorando NaN -- formato
-    usado na literatura com a BIDMC (mediana por registro, não a média, por
-    ser mais robusta a um registro atípico)."""
     arr = np.asarray(values, dtype=float)
     arr = arr[~np.isnan(arr)]
     if arr.size == 0:
         return float("nan"), float("nan"), float("nan"), 0
     return float(np.median(arr)), float(np.percentile(arr, 25)), float(np.percentile(arr, 75)), int(arr.size)
-
 
 def rpm_distribution(rows, status_column, value_column, label):
     accepted = [float(r[value_column]) for r in rows if r[status_column] == "aceita" and r[value_column] != ""]
@@ -245,7 +192,6 @@ def rpm_distribution(rows, status_column, value_column, label):
     print(f"  {label}: n={len(accepted)}, media={arr.mean():.4f}, desvio={arr.std(ddof=1) if len(accepted) > 1 else float('nan'):.4f}, "
           f"min={arr.min():.4f}, max={arr.max():.4f}, entre_6_e_8_rpm={n_6_8} ({pct(n_6_8, len(accepted)):.1f}%)")
 
-
 def phase2_validation(records, prepared_dir, out_dir, tcc_binary):
     prepared_dir = Path(prepared_dir)
     out_dir = Path(out_dir)
@@ -255,7 +201,7 @@ def phase2_validation(records, prepared_dir, out_dir, tcc_binary):
     per_record_summaries = {name: [] for name in PARAMETERS}
     pooled_details = {name: [] for name in PARAMETERS}
     all_rows = []
-    excluded_records = []  # (record_id, motivo) -- registro inteiro nao processado
+    excluded_records = []
 
     for record_id in records:
         ppg_csv = prepared_dir / f"{record_id}_ppg_prepared.csv"
@@ -299,7 +245,7 @@ def phase2_validation(records, prepared_dir, out_dir, tcc_binary):
     else:
         print("nenhum registro excluido por falha de execucao do pipeline")
 
-    param_exclusions = {name: [] for name in PARAMETERS}  # (record_id, motivo) -- so esse parametro
+    param_exclusions = {name: [] for name in PARAMETERS}
 
     for param_name in PARAMETERS:
         per_record_df = pd.DataFrame(per_record_summaries[param_name])
@@ -358,12 +304,7 @@ def phase2_validation(records, prepared_dir, out_dir, tcc_binary):
 
     return per_record_summaries, pooled_details, excluded_records, param_exclusions
 
-
 def reference_median_per_window(windows_df, reference_df, ref_column):
-    """Mediana de referência por janela, sem depender do status/valor calculado
-    pelo pipeline -- usa um status/valor "dummy" (sempre "aceita"/0.0) só pra
-    forçar classify_windows a casar a referência em toda janela, baseado só no
-    alinhamento temporal de 60s. Usada para comparar referências entre si."""
     dummy_df = windows_df.copy()
     dummy_df["dummy_status"] = "aceita"
     dummy_df["dummy_value"] = 0.0
@@ -373,17 +314,12 @@ def reference_median_per_window(windows_df, reference_df, ref_column):
     )
     return detail["value_reference_median"]
 
-
 def compare_references(windows_df, ref_a_df, ref_b_df):
-    """Diferença (a - b) por janela entre duas referências já alinhadas pela
-    mesma janela de 60s; só nas janelas em que AMBAS tiveram mediana (ambas
-    "comparavel", ver reference_median_per_window)."""
     med_a = reference_median_per_window(windows_df, ref_a_df, "rr_ref")
     med_b = reference_median_per_window(windows_df, ref_b_df, "rr_ref")
     both_present = med_a.notna() & med_b.notna()
     diff = (med_a - med_b)[both_present]
     return diff, int(both_present.sum()), len(windows_df)
-
 
 def phase3_breath_validation(records, prepared_dir, fase2_out_dir, out_dir):
     prepared_dir = Path(prepared_dir)
@@ -399,7 +335,7 @@ def phase3_breath_validation(records, prepared_dir, fase2_out_dir, out_dir):
 
     concordance_rows = {"ann1_vs_ann2": [], "resp_vs_ann1": [], "resp_vs_ann2": []}
 
-    skipped_records = []  # (record_id, motivo) -- Fase 2 nao foi rodada / referencia ausente
+    skipped_records = []
 
     for record_id in records:
         params_path = fase2_out_dir / record_id / f"{record_id}_ppg_parameters.csv"
@@ -527,7 +463,6 @@ def phase3_breath_validation(records, prepared_dir, fase2_out_dir, out_dir):
 
     return per_record_summaries, pooled_details, concordance_rows, skipped_records, param_exclusions
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("records", nargs="*", help="registros especificos (ex.: bidmc01); default: todos em --prepared-dir")
@@ -560,7 +495,6 @@ def main():
 
     phase3_breath_validation(records, args.prepared_dir, args.out_dir, args.breath_out_dir)
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

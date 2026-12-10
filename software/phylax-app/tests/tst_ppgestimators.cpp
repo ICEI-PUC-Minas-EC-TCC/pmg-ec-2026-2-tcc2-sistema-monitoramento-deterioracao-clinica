@@ -5,7 +5,6 @@
 
 #include <QTest>
 
-// As peças do PPG isoladas; o conjunto, sobre PPG sintético, está em tst_ppgprocessor.
 class PpgEstimatorsTest : public QObject
 {
     Q_OBJECT
@@ -47,7 +46,6 @@ void PpgEstimatorsTest::test_contactStaysBetweenTheThresholds()
         detector.update(120000);
     }
 
-    // 40000 fica entre a saída (30000) e a entrada (50000): o dedo leve não derruba o contato
     for(int index = 0; index < 50; ++index)
     {
         QVERIFY(!detector.update(40000));
@@ -110,8 +108,6 @@ void PpgEstimatorsTest::test_saturationNeedsFourBeats()
 
 void PpgEstimatorsTest::test_saturationFollowsTheMaximCurve()
 {
-    // R = (340/100000) / (1000/100000) = 0,34; com o ganho, 0,34 × 1,74 = 0,5916 →
-    // −45,060·0,5916² + 30,354·0,5916 + 94,845 ≈ 97
     OxygenSaturationEstimator estimator;
     for(int beat = 0; beat < 4; ++beat)
     {
@@ -127,7 +123,6 @@ void PpgEstimatorsTest::test_saturationDiscardsImplausibleRatios()
     OxygenSaturationEstimator estimator;
     for(int beat = 0; beat < 4; ++beat)
     {
-        // R = 3, fora de 0,2–2 (artefato, não oxigenação)
         estimator.addBeat(1000.0, 3500.0, 120000.0, 140000.0);
     }
 
@@ -136,7 +131,6 @@ void PpgEstimatorsTest::test_saturationDiscardsImplausibleRatios()
 
 void PpgEstimatorsTest::test_ratioIsTheMedianOfTheRecentBeats()
 {
-    // R de cada batimento: 0,30, 0,60, 0,36 e 0,48 (IR com AC/DC = 1/100) → mediana 0,42
     OxygenSaturationEstimator estimator;
     estimator.addBeat(1000.0, 300.0, 100000.0, 100000.0);
     estimator.addBeat(1000.0, 600.0, 100000.0, 100000.0);

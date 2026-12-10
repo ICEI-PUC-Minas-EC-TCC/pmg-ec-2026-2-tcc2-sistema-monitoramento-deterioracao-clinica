@@ -42,7 +42,6 @@ QString describeBuzzer(BuzzerPattern buzzer)
     }
     return {};
 }
-
 }
 
 void ConsoleAlarmIndicator::apply(LedPattern led, BuzzerPattern buzzer)

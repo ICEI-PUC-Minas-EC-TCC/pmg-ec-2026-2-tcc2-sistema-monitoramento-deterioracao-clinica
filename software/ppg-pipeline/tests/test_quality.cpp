@@ -8,8 +8,6 @@ namespace {
 
 constexpr double PI_CONST = 3.14159265358979323846;
 
-// Janela sintética com DC/AC independentes por canal, pra poder simular red e ir
-// com qualidade diferente. PI de um canal = (2 * ac_amplitude) / dc_level.
 PPGBuffer make_synthetic_window(double red_dc, double red_ac_amplitude, double ir_dc, double ir_ac_amplitude) {
     PPGBuffer buffer = make_ppg_buffer(PPG_SAMPLE_RATE_HZ);
     uint32_t red_raw_dc = static_cast<uint32_t>(red_dc);
@@ -36,7 +34,6 @@ bool expect(bool condition, const char* message) {
 }
 
 bool check_both_channels_in_range() {
-    // red e ir com DC=50000, AC pico-a-pico=1000 -> PI=2% nos dois (dentro da faixa)
     PPGBuffer buffer = make_synthetic_window(50000.0, 500.0, 50000.0, 500.0);
     PPGQualityResult result = assess_window_quality(last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ)),
                                                       last_window(buffer, buffer.buffer_capacity), true);
@@ -48,7 +45,6 @@ bool check_both_channels_in_range() {
 }
 
 bool check_red_out_of_range_only() {
-    // ir com PI=2% (na faixa); red com PI=0.02% (abaixo do minimo)
     PPGBuffer buffer = make_synthetic_window(50000.0, 5.0, 50000.0, 500.0);
     PPGQualityResult result = assess_window_quality(last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ)),
                                                       last_window(buffer, buffer.buffer_capacity), true);
@@ -60,7 +56,6 @@ bool check_red_out_of_range_only() {
 }
 
 bool check_ir_out_of_range() {
-    // ir com PI=0.02% (abaixo do minimo); red na faixa (nao deveria importar)
     PPGBuffer buffer = make_synthetic_window(50000.0, 500.0, 50000.0, 5.0);
     PPGQualityResult result = assess_window_quality(last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ)),
                                                       last_window(buffer, buffer.buffer_capacity), true);
@@ -72,7 +67,6 @@ bool check_ir_out_of_range() {
 }
 
 bool check_raw_intensity_false_bypasses_ir_pi() {
-    // ir com PI=0.02% (fora da faixa); red com PI=0.02% (também fora, de proposito)
     PPGBuffer buffer = make_synthetic_window(50000.0, 5.0, 50000.0, 5.0);
     PPGQualityResult result = assess_window_quality(last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ)),
                                                       last_window(buffer, buffer.buffer_capacity), false);
@@ -93,8 +87,7 @@ bool check_raw_intensity_false_no_effect_when_already_in_range() {
     ok = expect(result.usable_for_rr, "raw_intensity=false, ir ja na faixa (60s) -> continua usavel para FR") && ok;
     return ok;
 }
-
-} // namespace
+}
 
 int main() {
     bool ok_both = check_both_channels_in_range();

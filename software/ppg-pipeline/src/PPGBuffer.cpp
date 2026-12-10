@@ -19,7 +19,7 @@ bool ppg_buffer_push(PPGBuffer& buffer, const PPGWindowSample& sample) {
     if (!ppg_buffer_is_full(buffer)) {
         buffer.samples[buffer.count] = sample;
         buffer.count++;
-        return ppg_buffer_is_full(buffer); // primeira janela pronta
+        return ppg_buffer_is_full(buffer);
     }
 
     buffer.pending[buffer.pending_count] = sample;
@@ -29,13 +29,12 @@ bool ppg_buffer_push(PPGBuffer& buffer, const PPGWindowSample& sample) {
         return false;
     }
 
-    // Descarta as hop_samples amostras mais antigas e anexa as novas no fim da janela.
     auto hop = static_cast<std::vector<PPGWindowSample>::difference_type>(buffer.hop_samples);
     std::move(buffer.samples.begin() + hop, buffer.samples.end(), buffer.samples.begin());
     std::move(buffer.pending.begin(), buffer.pending.end(), buffer.samples.end() - hop);
     buffer.pending_count = 0;
 
-    return true; // nova janela pronta
+    return true;
 }
 
 bool ppg_buffer_is_full(const PPGBuffer& buffer) {

@@ -1,7 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Identificação sempre visível, inclusive nos fluxos de registro.
 Rectangle {
     height: 52
     color: Theme.topBar

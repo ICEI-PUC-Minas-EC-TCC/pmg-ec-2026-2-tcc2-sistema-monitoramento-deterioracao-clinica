@@ -9,8 +9,6 @@
 namespace
 {
 
-// Monta um /sys/bus/w1/devices falso: o mestre do barramento e, opcionalmente, um DS18B20
-// com o conteúdo de w1_slave dado.
 void writeBus(const QTemporaryDir& bus, const QByteArray& w1Slave)
 {
     QDir(bus.path()).mkdir(QStringLiteral("w1_bus_master1"));
@@ -26,7 +24,6 @@ void writeBus(const QTemporaryDir& bus, const QByteArray& w1Slave)
 
 const QByteArray ValidReading =
     "e4 01 7f 80 7f ff 0c 10 1c : crc=1c YES\ne4 01 7f 80 7f ff 0c 10 1c t=30250\n";
-
 }
 
 class Ds18b20ThermometerTest : public QObject

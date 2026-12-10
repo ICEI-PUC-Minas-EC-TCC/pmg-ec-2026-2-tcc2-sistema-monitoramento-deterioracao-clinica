@@ -6,9 +6,7 @@
 namespace
 {
 
-// ~20 s de pletismografia a 25 Hz: folga de sobra para o atraso de leitura da curva
 constexpr int BufferCapacity = 512;
-
 }
 
 LiveSignalBuffer& LiveSignalBuffer::forChannel(Channel channel)

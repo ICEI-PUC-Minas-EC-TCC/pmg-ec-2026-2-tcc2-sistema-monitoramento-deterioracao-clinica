@@ -1,6 +1,5 @@
 import QtQuick
 
-// Alvo de toque mínimo de 60 × 60 px (dedo enluvado). Sem hover: só estado pressionado.
 Rectangle {
     id: button
 

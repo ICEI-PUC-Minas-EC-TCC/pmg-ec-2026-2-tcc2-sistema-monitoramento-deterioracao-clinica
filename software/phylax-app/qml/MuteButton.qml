@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Modo mudo temporário: pisca na cor do alarme enquanto toca; tocar pausa o som por 2 min
-// (1 min em emergência), tocar de novo cancela. Não existe silêncio permanente.
 Rectangle {
     id: muteButton
 

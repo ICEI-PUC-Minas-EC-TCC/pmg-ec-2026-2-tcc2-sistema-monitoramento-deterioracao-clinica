@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Registro manual de PA sistólica e ar/O₂: digitar, conferir e só então gravar.
-// O oxigênio não vem pré-selecionado: a enfermagem confirma a condição atual a cada registro.
 Item {
     id: screen
 

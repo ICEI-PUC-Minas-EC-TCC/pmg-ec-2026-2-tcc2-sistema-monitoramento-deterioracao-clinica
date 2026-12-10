@@ -25,11 +25,8 @@ std::vector<VitalsBlock> blocksUntil(qint64 lastMinute)
     }
     return blocks;
 }
-
 }
 
-// Entrada do modelo: t é o último bloco fechado e t-1 o bloco de 1 h antes (ou o mais antigo,
-// enquanto ainda não houver 1 h de blocos).
 class PredictionHoursTest : public QObject
 {
     Q_OBJECT
@@ -85,7 +82,6 @@ void PredictionHoursTest::test_vitalMissingInTheBlockKeepsTheLastMeasuredValue()
 
 void PredictionHoursTest::test_gapOneHourBeforeUsesTheLastBlockBeforeIt()
 {
-    // sem bloco aos 20 min (sem dedo): t-1 repete o bloco de 15 min
     std::vector<VitalsBlock> blocks = blocksUntil(80);
     blocks.erase(blocks.begin() + 4);
 

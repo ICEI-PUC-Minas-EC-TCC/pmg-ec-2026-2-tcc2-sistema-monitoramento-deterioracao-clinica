@@ -7,7 +7,6 @@ namespace
 
 constexpr int Spacing = 12;
 constexpr double StrokeWidth = 2.0;
-
 }
 
 HatchItem::HatchItem(QQuickItem* parent)

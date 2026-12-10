@@ -1,7 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Painel retangular com borda sólida, tracejada ou dupla.
 Item {
     id: box
 

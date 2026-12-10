@@ -2,7 +2,6 @@
 
 #include <QString>
 
-// Fronteira com o LED RGB e o buzzer do equipamento (GPIO/PWM na implementação real).
 enum class LedPattern
 {
     Off,

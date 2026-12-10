@@ -4,10 +4,6 @@
 #include <mutex>
 #include <vector>
 
-// Amostras já normalizadas (0..1) de uma curva ao vivo, endereçadas por um índice absoluto que
-// só cresce. A fonte do sensor escreve; o WaveformItem lê com atraso fixo, interpolando, para
-// varrer a tela suavemente mesmo com o sensor entregando as amostras em rajadas. A escrita vem da
-// thread de aquisição e a leitura da thread da interface: todo acesso passa pelo mutex.
 class LiveSignalBuffer
 {
 public:
@@ -26,7 +22,6 @@ public:
 
     bool hasData() const;
     double sampleRateHz() const;
-    // índice absoluto da próxima amostra a ser escrita
     int64_t writtenCount() const;
     double valueAt(double absoluteIndex) const;
 

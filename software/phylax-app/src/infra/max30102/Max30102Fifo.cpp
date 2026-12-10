@@ -25,5 +25,4 @@ PpgSample decodeSample(const uint8_t* bytes)
     sample.infrared = channelValue(bytes + 3);
     return sample;
 }
-
 }

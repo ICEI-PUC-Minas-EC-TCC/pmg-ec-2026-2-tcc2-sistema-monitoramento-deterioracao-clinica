@@ -49,8 +49,7 @@ void write_optional(std::ofstream& file, std::optional<double> value) {
         file << *value;
     }
 }
-
-} // namespace
+}
 
 void write_ppg_parameters_record(std::ofstream& file, const PPGParameterRecord& record) {
     file << record.start_time_s << ',' << record.end_time_s << ',' << record.hr_status << ',';

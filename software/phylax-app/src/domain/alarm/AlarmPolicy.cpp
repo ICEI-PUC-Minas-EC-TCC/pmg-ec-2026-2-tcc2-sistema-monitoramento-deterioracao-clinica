@@ -38,5 +38,4 @@ Indication indication(
     }
     return {isNightMode ? LedPattern::Off : LedPattern::SteadyGreen, BuzzerPattern::Silent};
 }
-
 }

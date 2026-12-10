@@ -2,8 +2,6 @@
 
 #include <cmath>
 
-// Filtro de segunda ordem (Butterworth, RBJ Audio EQ Cookbook) em forma direta I. Usado em
-// cascata passa-alta + passa-baixa para formar os passa-bandas do PPG.
 class Biquad
 {
 public:
@@ -28,8 +26,6 @@ public:
         return output;
     }
 
-    // Parte do regime permanente para a entrada dada: sem isso, o degrau do DC do PPG (~10⁵
-    // contagens) domina a saída do passa-alta por vários segundos.
     void settle(double input)
     {
         const double gain = (m_b0 + m_b1 + m_b2) / (1.0 + m_a1 + m_a2);

@@ -35,17 +35,12 @@ namespace
 int terminationPipe[2] = {-1, -1};
 int screenshotPipe[2] = {-1, -1};
 
-// Só funções async-signal-safe aqui: o aviso vai por um pipe e o Qt encerra o laço de eventos
-// normalmente, o que roda os destrutores — inclusive o que desliga os LEDs do sensor. Sem isso,
-// "killall monitor-news2" deixava o MAX30102 aceso.
 void onTerminationSignal(int)
 {
     const char signalled = 1;
     [[maybe_unused]] const ssize_t written = ::write(terminationPipe[1], &signalled, 1);
 }
 
-// Depuração no equipamento, sem servidor gráfico (eglfs desenha direto no DRM): "kill -USR1"
-// salva a janela em /tmp/monitor-news2-<hora>.png.
 void onScreenshotSignal(int)
 {
     const char signalled = 1;
@@ -68,9 +63,6 @@ void saveScreenshot(QQmlApplicationEngine& engine)
     }
 }
 
-// Preditor do machine-learning em Python (prediction/predict_deterioration.py), um processo por
-// execução. MONITOR_NEWS2_PREDICTION_DIR troca a pasta do script e MONITOR_NEWS2_PYTHON, o
-// interpretador. Sem o script, a predição fica desligada.
 std::unique_ptr<PythonProcessPredictor> createPredictor()
 {
     const QString directory = qEnvironmentVariable(
@@ -87,8 +79,6 @@ std::unique_ptr<PythonProcessPredictor> createPredictor()
     return std::make_unique<PythonProcessPredictor>(python, script);
 }
 
-// Monitoramento e horas da predição em <dados do app>/forecast.sqlite (no equipamento,
-// /root/.local/share/monitor-news2); MONITOR_NEWS2_DATA_DIR troca a pasta.
 std::unique_ptr<SqliteForecastRepository> openForecastRepository()
 {
     const QString directory = qEnvironmentVariable(
@@ -118,7 +108,6 @@ void loadBundledFonts()
         }
     }
 }
-
 }
 
 int main(int argc, char* argv[])
@@ -160,8 +149,6 @@ int main(int argc, char* argv[])
     }
 
 #ifdef MONITOR_NEWS2_HARDWARE
-    // build do equipamento (Buildroot): FC, SpO₂ e FR do MAX30102; --deterioration-seconds
-    // não se aplica
     Max30102VitalSignsSource vitalSignsSource;
 #else
     MockVitalSignsSource vitalSignsSource(

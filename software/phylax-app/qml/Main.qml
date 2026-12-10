@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import MonitorNews2
 
-// Tela de 7" do equipamento: 1024 × 600 fixos, paisagem, toque capacitivo.
 Window {
     id: window
 
@@ -93,7 +92,6 @@ Window {
             }
         }
 
-        // Moldura de alarme em ≥ 5 (laranja) e ≥ 7 (vermelho).
         Rectangle {
             anchors.fill: parent
             color: "transparent"
@@ -102,8 +100,6 @@ Window {
             border.color: Theme.tone(Monitor.alarm.frameTone)
         }
 
-        // No equipamento, o modo noite reduz o backlight por PWM; aqui é simulado com
-        // sobreposição. Alarme ≥ 5 força brilho total; toque acorda por 30 s.
         Rectangle {
             anchors.fill: parent
             color: "black"

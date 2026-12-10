@@ -8,7 +8,6 @@ namespace
 
 constexpr int ReadingIntervalMilliseconds = 2000;
 constexpr int DeteriorationRespiratoryCeiling = 25;
-
 }
 
 MockVitalSignsSource::MockVitalSignsSource(

@@ -6,8 +6,6 @@
 #include <optional>
 #include <vector>
 
-// Registro de depuração da aquisição: cada amostra de 25 Hz e cada publicação de FC/SpO₂/FR,
-// com as fontes. A implementação grava num arquivo (infra); sem traço, a aquisição recebe nulo.
 class AcquisitionTrace
 {
 public:

@@ -3,9 +3,7 @@
 namespace
 {
 
-// 25 Hz → 5 Hz: média de 5 amostras do IR para a linha de base respiratória
 constexpr int BaselineDecimationFactor = 5;
-
 }
 
 PpgProcessor::Output PpgProcessor::addSample(const PpgSample& sample)
@@ -85,8 +83,6 @@ void PpgProcessor::processBaseline(Output& output)
         m_measurements.respiratoryRate.skipBaselineSample();
         return;
     }
-    // A curva da tela é a linha de base, amostrada sempre a 5 Hz: a de amplitude chegava em
-    // rajadas a cada batimento e desenhava patamares e degraus.
     output.respirationDisplay.push_back(m_measurements.respirationDisplay.value(-baseline));
     m_measurements.respiratoryRate.addBaselineSample(-baseline, heartRate());
 }

@@ -1,8 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Temperatura: sensor 1-Wire separado, continua mesmo sem contato no dedo. Aparece junto com os
-// outros valores, depois do primeiro minuto de medição.
 Box {
     id: tile
 

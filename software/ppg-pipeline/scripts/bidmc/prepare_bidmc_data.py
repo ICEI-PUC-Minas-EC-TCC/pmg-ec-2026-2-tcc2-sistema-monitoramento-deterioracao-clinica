@@ -1,37 +1,3 @@
-"""Prepara os dados brutos da base BIDMC PPG and Respiration Dataset para o
-pipeline C++ (ver README, seção 4, "Formato de entrada").
-
-Lê os arquivos WFDB de cada registro:
-
-  <raw_dir>/bidmc##.dat/.hea    sinais a 125 Hz, incluindo o canal PPG (PLETH)
-  <raw_dir>/bidmc##n.dat/.hea   parâmetros a 1 Hz, incluindo HR e RESP
-
-E gera, por registro:
-
-  <out_dir>/bidmc##_ppg_prepared.csv    timestamp_abs, ir_signal (SEM red_signal
-                                         -- desativa o SpO2, ver PPGSourceInfo)
-  <out_dir>/bidmc##_ppg_prepared.meta   sample_rate_hz=<lido do .hea de bidmc##>
-                                         raw_intensity=false
-  <out_dir>/bidmc##_reference_prepared.csv   timestamp_abs, hr_ref, rr_ref
-
-raw_intensity=false: o PLETH da BIDMC é documentado em NU (unidades
-normalizadas pelo monitor de origem) no cabeçalho WFDB -- confirmado por
-registro antes de gravar (ver EXPECTED_PPG_UNIT); ver README, seção 4.
-
-hr_ref vem da coluna HR (derivada do ECG pelo monitor); rr_ref vem da coluna
-RESP dos PARÂMETROS (bidmc##n, FR derivada pela impedância torácica) -- não a
-coluna RESP dos SINAIS (bidmc##, forma de onda, não frequência) nem a coluna
-PULSE (derivada do próprio PPG). As anotações manuais (bidmc##.breath) não são
-usadas aqui.
-
-Ferramenta offline de preparação de dados (Python puro) — não faz parte do
-pipeline C++ embarcado, só alimenta a etapa de validação.
-
-Uso (rode a partir deste diretório, scripts/bidmc, ou ajuste --raw-dir/--out-dir):
-    python prepare_bidmc_data.py [registro ...] [--raw-dir DIR] [--out-dir DIR]
-    (sem argumentos de registro: prepara todos os encontrados em --raw-dir)
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -47,27 +13,16 @@ RESP_CHANNEL_NAME = "RESP"
 EXPECTED_SIGNAL_RATE_HZ = 125
 EXPECTED_NUMERICS_RATE_HZ = 1
 
-# Unidade em que o PLETH precisa estar documentado no .hea para que
-# raw_intensity seja gravado como falso -- declaração lida do cabeçalho WFDB,
-# nunca inferida dos valores do sinal.
 EXPECTED_PPG_UNIT = "NU"
 
 TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
-# A BIDMC só tem tempo relativo (sem data/hora absoluta no .hea); data-base
-# fixa e arbitrária, igual para todos os registros, só para satisfazer o
-# formato timestamp_abs do núcleo de validação.
 TIMESTAMP_BASE = pd.Timestamp("2000-01-01")
 
-# Fator multiplicativo (sem offset) aplicado ao PLETH (NU, ~0-4) antes de
-# escrever em ir_signal (uint32_t): preserva exatamente a razão AC/DC do PI,
-# já que PI = (k*AC)/(k*DC) = AC/DC para qualquer k>0.
 PPG_SCALE_FACTOR = 100000
-
 
 def clean_names(sig_names):
     return [name.strip().rstrip(",").strip() for name in sig_names]
-
 
 def find_records(raw_dir):
     raw_dir = Path(raw_dir)
@@ -75,10 +30,9 @@ def find_records(raw_dir):
     for path in sorted(raw_dir.glob("bidmc*.hea")):
         stem = path.stem
         suffix = stem[len("bidmc"):]
-        if suffix.isdigit():  # exclui bidmc##n.hea (parâmetros)
+        if suffix.isdigit():
             records.append(stem)
     return records
-
 
 def check_rate(record_header, expected_hz, record_id, kind, header_suffix):
     if record_header.fs != expected_hz:
@@ -87,7 +41,6 @@ def check_rate(record_header, expected_hz, record_id, kind, header_suffix):
             f"(cabecalho {record_id}{header_suffix}.hea) -- preparacao interrompida, "
             f"a taxa real sempre vem do .hea, nunca de um valor fixo no script"
         )
-
 
 def prepare_record(record_id, raw_dir, out_dir):
     raw_dir = Path(raw_dir)
@@ -156,7 +109,6 @@ def prepare_record(record_id, raw_dir, out_dir):
         "ppg_scaled_mean": float(ppg_scaled.mean()),
     }
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("records", nargs="*",
@@ -188,7 +140,6 @@ def main():
               f"media={info['ppg_scaled_mean']:.1f} -> {info['ppg_path'].name}")
 
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

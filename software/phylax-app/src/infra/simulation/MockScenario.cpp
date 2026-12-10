@@ -21,5 +21,4 @@ PatientSession createSession()
     session.patient.bed = QStringLiteral("14-B");
     return session;
 }
-
 }

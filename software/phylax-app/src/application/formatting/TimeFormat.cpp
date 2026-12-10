@@ -15,7 +15,6 @@ QString twoDigits(qint64 value)
 {
     return QStringLiteral("%1").arg(value, 2, 10, QLatin1Char('0'));
 }
-
 }
 
 QString hoursMinutes(qint64 epochMilliseconds)
@@ -60,5 +59,4 @@ QString decimal(double value)
 {
     return QString::number(value, 'f', 1).replace(QLatin1Char('.'), QLatin1Char(','));
 }
-
 }

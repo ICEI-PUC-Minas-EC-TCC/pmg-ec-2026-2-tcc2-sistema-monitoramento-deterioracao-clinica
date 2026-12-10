@@ -7,7 +7,6 @@ constexpr uint32_t FingerOnThreshold = 50000;
 constexpr uint32_t FingerOffThreshold = 30000;
 constexpr int ContactConfirmSamples = 12;
 constexpr int LossConfirmSamples = 8;
-
 }
 
 bool FingerContactDetector::update(uint32_t infrared)

@@ -6,24 +6,18 @@
 
 #include <optional>
 
-// O NEWS2 em vigor e o alarme clínico que ele dispara: cada avaliação fecha um snapshot, compara
-// o nível de resposta com o anterior e controla o silenciamento do som (por tempo limitado,
-// cancelado quando o nível sobe).
 class News2Assessment
 {
 public:
     struct Outcome
     {
-        // total anterior e novo, quando os dois snapshots estão completos e diferem
         std::optional<std::pair<int, int>> scoreChange;
-        // nível que subiu e disparou o alarme
         std::optional<News2::ResponseLevel> raisedLevel;
         bool isAlarmCleared = false;
     };
 
     enum class MuteChange
     {
-        // com alarme clínico ativo o som não pode ser silenciado
         Refused,
         Muted,
         Unmuted

@@ -11,7 +11,6 @@ constexpr double RegularIntervalTolerance = 0.3;
 constexpr size_t AmplitudeHistory = 8;
 constexpr size_t MinimumAmplitudesForCheck = 3;
 constexpr double AmplitudeOutlierFactor = 2.0;
-
 }
 
 bool BeatRegularity::isRegular(

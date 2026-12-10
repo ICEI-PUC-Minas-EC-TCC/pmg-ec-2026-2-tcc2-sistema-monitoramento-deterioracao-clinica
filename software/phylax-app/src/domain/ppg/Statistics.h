@@ -12,5 +12,4 @@ inline double median(std::vector<double> values)
     const size_t middle = values.size() / 2;
     return values.size() % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2.0;
 }
-
 }

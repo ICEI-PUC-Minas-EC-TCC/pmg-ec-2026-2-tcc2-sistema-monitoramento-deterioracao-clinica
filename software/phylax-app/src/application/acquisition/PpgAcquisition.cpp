@@ -17,13 +17,7 @@ namespace
 constexpr int PollIntervalMilliseconds = 40;
 constexpr int PublishIntervalMilliseconds = 1000;
 constexpr int ReconnectIntervalMilliseconds = 2000;
-// vigia: o barramento pode responder sem que a FIFO do chip receba amostras (chip reiniciado,
-// por exemplo); sem amostra por 3 s, o sensor é reaberto e reconfigurado
 constexpr int StalledSensorMilliseconds = 3000;
-// O oscilador do MAX30102 fica ~1% abaixo da taxa nominal (24,7 Hz medidos contra 25), o que
-// desloca FC e FR na mesma proporção. A taxa é medida pela inclinação amostras × tempo a partir
-// do primeiro lote, o que elimina o atraso fixo entre a amostra e a leitura, e só é aplicada
-// depois de 20 s de medição; ±5% é o limite de plausibilidade.
 constexpr qint64 SampleRateMeasureMilliseconds = 20000;
 constexpr double MaximumSampleRateCorrection = 0.05;
 
@@ -31,7 +25,6 @@ int roundedOrZero(std::optional<double> value)
 {
     return value ? int(std::lround(*value)) : 0;
 }
-
 }
 
 PpgAcquisition::PpgAcquisition(PpgSensor& sensor, AcquisitionTrace* trace, QObject* parent)
@@ -41,8 +34,6 @@ PpgAcquisition::PpgAcquisition(PpgSensor& sensor, AcquisitionTrace* trace, QObje
     , m_decimator(int(std::lround(sensor.sampleRateHz() / Ppg::SampleRateHz)))
     , m_heartRateEstimator(sensor.sampleRateHz(), PipelineVitalsEstimator::Outputs::HeartRateOnly)
 {
-    // a leitura a cada 40 ms tem só 320 ms de folga na FIFO do chip: sem a folga de ~5% do
-    // timer padrão do Qt
     m_pollTimer.setTimerType(Qt::PreciseTimer);
     m_pollTimer.setInterval(PollIntervalMilliseconds);
     connect(&m_pollTimer, &QTimer::timeout, this, &PpgAcquisition::poll);
@@ -78,7 +69,6 @@ void PpgAcquisition::openSensor()
         m_reconnectTimer.start();
         return;
     }
-    // um bloco de média deixado por uma conexão anterior não continua este sinal
     m_decimator.reset();
     m_processor = PpgProcessor();
     m_sinceLastSample.start();
@@ -206,8 +196,6 @@ void PpgAcquisition::publishReading()
     {
         return;
     }
-    // a FC é só a do pipeline na taxa do sensor (fecha com ~35 s de contato); a do PpgProcessor
-    // serve apenas aos cálculos internos dele
     std::optional<double> heartRate = m_heartRateEstimator.preciseHeartRate();
     std::optional<double> respiratoryRate;
     if(const auto value = m_processor.respiratoryRate())
@@ -249,7 +237,6 @@ void PpgAcquisition::onFingerContactChanged()
     emit fingerContactChanged(hasFingerContact);
     if(hasFingerContact)
     {
-        // a curva começa a andar já no contato, antes da primeira FC fechar
         publishReading();
         m_publishTimer.start();
     }

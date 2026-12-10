@@ -1,7 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Marca de procedência: quadrado cheio que pisca a cada leitura (medido) ou vazado (manual).
 Row {
     id: mark
 

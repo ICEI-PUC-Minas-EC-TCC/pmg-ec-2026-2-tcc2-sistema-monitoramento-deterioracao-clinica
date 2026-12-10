@@ -12,7 +12,6 @@ constexpr size_t RatioHistory = 8;
 constexpr size_t MinimumRatiosForSaturation = 4;
 constexpr double MinimumRatio = 0.2;
 constexpr double MaximumRatio = 2.0;
-
 }
 
 void OxygenSaturationEstimator::addBeat(

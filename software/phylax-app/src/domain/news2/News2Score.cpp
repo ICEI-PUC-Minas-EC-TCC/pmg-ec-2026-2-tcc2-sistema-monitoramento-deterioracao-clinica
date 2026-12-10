@@ -243,5 +243,4 @@ int monitoringIntervalMinutes(const Snapshot& snapshot)
     }
     return 720;
 }
-
 }

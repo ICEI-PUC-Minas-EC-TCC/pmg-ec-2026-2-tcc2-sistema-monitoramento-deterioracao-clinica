@@ -1,7 +1,6 @@
 import QtQuick
 import MonitorNews2
 
-// Curva de um parâmetro do PPG com valor, tendência e subescore à esquerda, na mesma linha.
 Rectangle {
     id: row
 

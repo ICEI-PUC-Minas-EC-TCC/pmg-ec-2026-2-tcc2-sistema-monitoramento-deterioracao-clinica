@@ -14,11 +14,8 @@ void feed(PipelineVitalsEstimator& estimator, SyntheticPpg& signal, double secon
         estimator.addSample(signal.next());
     }
 }
-
 }
 
-// O método em si é testado no ppg-pipeline; aqui, que o adaptador o alimenta como o main.cpp
-// de lá (janela de 60 s, FC/SpO₂ dos últimos 30 s) com as amostras de 25 Hz do app.
 class PipelineVitalsEstimatorTest : public QObject
 {
     Q_OBJECT
@@ -50,8 +47,6 @@ void PipelineVitalsEstimatorTest::test_cardiacReadingsAfterThirtySecondsRespirat
     PipelineVitalsEstimator estimator;
     SyntheticPpg signal;
 
-    // a janela 0–30 s carrega o transitório do filtro (o DC parte de zero) e é reprovada pelo
-    // índice de perfusão; a de 5–35 s é a primeira com leitura
     feed(estimator, signal, 36.0);
 
     QVERIFY(estimator.heartRate());
@@ -85,7 +80,6 @@ void PipelineVitalsEstimatorTest::test_heartRateMatchesPulse()
 
 void PipelineVitalsEstimatorTest::test_oxygenSaturationFollowsLinearCalibration()
 {
-    // SpO₂ = 110 − 25·R do pipeline; R 0,6 → 95
     PipelineVitalsEstimator estimator;
     SyntheticPpg signal;
     signal.ratio = 0.6;
@@ -112,7 +106,6 @@ void PipelineVitalsEstimatorTest::test_resetDiscardsTheCurrentWindow()
 
 void PipelineVitalsEstimatorTest::test_heartRateOnlyAtOneHundredHertz()
 {
-    // modo usado para refinar a FC com as amostras de 100 Hz do sensor: só FC, mais precisa
     PipelineVitalsEstimator estimator(100, PipelineVitalsEstimator::Outputs::HeartRateOnly);
     SyntheticPpg signal;
     signal.sampleRateHz = 100.0;

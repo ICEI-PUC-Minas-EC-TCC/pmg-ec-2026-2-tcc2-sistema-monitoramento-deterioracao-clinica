@@ -19,7 +19,6 @@ CONTEXT_NOTE = (
     "Etapa de pre-processamento antes do calculo de FC, SpO2 e frequencia respiratoria."
 )
 
-
 def load_csv(path):
     red_raw, red_filtered, ir_raw, ir_filtered = [], [], [], []
     with open(path, newline="") as f:
@@ -35,17 +34,15 @@ def load_csv(path):
         np.array(ir_filtered),
     )
 
-
 def derive_windows_path(trace_path):
     candidate = trace_path.replace("full_trace", "windows")
     if candidate != trace_path and os.path.exists(candidate):
         return candidate
     return None
 
-
 def load_window_verdicts(path):
     hop_samples = int(round(HOP_DURATION_S * SAMPLE_RATE_HZ))
-    regions = []  # (start_s, end_s, accepted)
+    regions = []
     with open(path, newline="") as f:
         for row in csv.DictReader(f):
             window_index = int(row["window_index"])
@@ -60,18 +57,15 @@ def load_window_verdicts(path):
             regions.append((region_start_sample / SAMPLE_RATE_HZ, (end_sample + 1) / SAMPLE_RATE_HZ, accepted))
     return regions
 
-
 def shade_windows(ax, regions):
     for start_s, end_s, accepted in regions:
         color = "tab:green" if accepted else "tab:red"
         ax.axvspan(start_s, end_s, color=color, alpha=0.15, linewidth=0)
 
-
 WINDOW_LEGEND = [
     Patch(facecolor="tab:green", alpha=0.3, label="janela aceita"),
     Patch(facecolor="tab:red", alpha=0.3, label="janela descartada"),
 ]
-
 
 def plot_overview(path, out_path, red_raw, red_filtered, ir_raw, ir_filtered, window_regions):
     n = len(red_raw)
@@ -113,7 +107,6 @@ def plot_overview(path, out_path, red_raw, red_filtered, ir_raw, ir_filtered, wi
     fig.savefig(out_path, dpi=120)
     print(f"salvo em {out_path}")
 
-
 def plot_zoom(path, out_path, zoom_start_s, red_raw, red_filtered, ir_raw, ir_filtered):
     n = len(red_raw)
     zoom_start = min(int(zoom_start_s * SAMPLE_RATE_HZ), max(0, n - 1))
@@ -144,12 +137,10 @@ def plot_zoom(path, out_path, zoom_start_s, red_raw, red_filtered, ir_raw, ir_fi
     fig.savefig(out_path, dpi=120)
     print(f"salvo em {out_path}")
 
-
 def envelope(signal, bin_size):
     n_bins = len(signal) // bin_size
     trimmed = signal[: n_bins * bin_size].reshape(n_bins, bin_size)
     return trimmed.min(axis=1), trimmed.max(axis=1)
-
 
 def main():
     if len(sys.argv) < 2:
@@ -168,7 +159,6 @@ def main():
 
     plot_overview(path, f"{out_prefix}_overview.png", red_raw, red_filtered, ir_raw, ir_filtered, window_regions)
     plot_zoom(path, f"{out_prefix}_zoom.png", zoom_start_s, red_raw, red_filtered, ir_raw, ir_filtered)
-
 
 if __name__ == "__main__":
     main()

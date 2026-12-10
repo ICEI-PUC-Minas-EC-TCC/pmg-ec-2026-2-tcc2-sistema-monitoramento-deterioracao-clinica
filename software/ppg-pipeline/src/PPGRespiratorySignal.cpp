@@ -13,7 +13,6 @@ double mean_of(const std::vector<double>& values) {
     return sum / values.size();
 }
 
-// w[n] = 0.54 - 0.46*cos(2*pi*n/(N-1)).
 std::vector<double> apply_hamming_window(const std::vector<double>& values) {
     size_t n = values.size();
     std::vector<double> windowed(n);
@@ -31,7 +30,6 @@ struct SpectralBin {
     double magnitude;
 };
 
-// DFT direta; só os bins de frequência positiva (k = 1..n/2), sinal de entrada real.
 std::vector<SpectralBin> compute_spectrum(const std::vector<double>& windowed_values, double sample_period_s) {
     size_t n = windowed_values.size();
     std::vector<SpectralBin> spectrum;
@@ -53,8 +51,7 @@ std::vector<SpectralBin> compute_spectrum(const std::vector<double>& windowed_va
 
     return spectrum;
 }
-
-} // namespace
+}
 
 std::optional<double> measure_respiratory_frequency_rpm(const PPGRespiratorySignal& signal) {
     double mean_value = mean_of(signal.values);

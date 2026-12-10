@@ -1,10 +1,3 @@
-// Reprocessa um traço gravado pelo app (MONITOR_NEWS2_TRACE) com o mesmo PpgProcessor e exporta,
-// a cada segundo de contato, a razão R da SpO₂ e o valor que a curva atual daria. Serve para
-// calibrar a curva contra um oxímetro de referência: o R não aparece na tela do app.
-//
-// Uso: spo2-ratio-export <traço.csv> <saída.csv>
-// Saída: tempo_s (desde a abertura do app), contato, razao_r, spo2_curva_atual
-
 #include "application/monitoring/PpgProcessor.h"
 
 #include <cstdio>
@@ -29,7 +22,6 @@ std::vector<std::string> splitCsv(const std::string& line)
     }
     return fields;
 }
-
 }
 
 int main(int argumentCount, char** arguments)

@@ -6,8 +6,6 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Núcleo do método (FC, SpO2, FR, qualidade, DS18B20), sem fonte de dados: usado pelo
-# executável de validação abaixo e pelo app monitor-news2, que fornece as amostras do MAX30102.
 add_library(ppg_pipeline STATIC
     src/DS18B20.cpp src/PPGBuffer.cpp src/PPGFilter.cpp src/PPGPeaks.cpp
     src/PPGMsptdBeatDetector.cpp src/PPGHeartRate.cpp src/PPGQuality.cpp src/PPGSpO2.cpp
@@ -15,13 +13,10 @@ add_library(ppg_pipeline STATIC
 )
 target_include_directories(ppg_pipeline PUBLIC include)
 
-# O executável de validação e os testes só entram quando este projeto é compilado sozinho;
-# dentro do app (add_subdirectory) fica só a biblioteca.
 if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     return()
 endif()
 
-# Lê um CSV preparado das bases (BIDMC, OpenOximetry) no lugar do sensor; ver README, seção 2.
 add_executable(tcc src/main.cpp src/PPGDebug.cpp src/PPGSourceMock.cpp)
 target_link_libraries(tcc PRIVATE ppg_pipeline)
 

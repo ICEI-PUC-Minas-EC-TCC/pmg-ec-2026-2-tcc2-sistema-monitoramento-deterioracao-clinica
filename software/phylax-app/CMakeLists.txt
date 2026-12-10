@@ -5,7 +5,6 @@ project(MonitorNews2 VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# ON no Buildroot: lê o MAX30102 (pela /dev/i2c-1, polling) em vez dos dados simulados
 option(MONITOR_NEWS2_HARDWARE "Usa os sensores reais em vez dos mocks" OFF)
 
 add_subdirectory(../ppg-pipeline ppg-pipeline)
@@ -60,7 +59,6 @@ add_library(monitor_core STATIC
     src/domain/ppg/PipelineVitalsEstimator.cpp
     src/domain/ppg/PpgDecimator.h
     src/domain/ppg/PpgDecimator.cpp
-    # lógica da FIFO do MAX30102 sem acesso ao barramento: entra também no PC, para os testes
     src/infra/max30102/Max30102Fifo.h
     src/infra/max30102/Max30102Fifo.cpp
     src/infra/ds18b20/Ds18b20Thermometer.h
@@ -164,8 +162,6 @@ qt_add_qml_module(monitor-news2
         fonts/IBMPlexMono-SemiBold.ttf
 )
 
-# Pasta do preditor em Python (prediction/): no equipamento o pacote do Buildroot a instala em
-# /usr/share/monitor-news2/prediction; no PC o app usa a do código-fonte.
 if(MONITOR_NEWS2_HARDWARE)
     set(MONITOR_NEWS2_PREDICTION_DIR "/usr/share/monitor-news2/prediction")
 else()
@@ -178,11 +174,9 @@ target_compile_definitions(monitor-news2 PRIVATE
 target_include_directories(monitor-news2 PRIVATE src/presentation/controllers src/presentation/components)
 target_link_libraries(monitor-news2 PRIVATE monitor_core Qt6::Gui Qt6::Quick)
 
-# exporta FC/FR do PpgProcessor no formato do ppg-pipeline, para a validação nas bases públicas
 add_executable(ppg-processor-export tools/PpgProcessorExport.cpp)
 target_link_libraries(ppg-processor-export PRIVATE monitor_core)
 
-# R da SpO₂ a cada segundo de um traço do app, para calibrar a curva contra um oxímetro
 add_executable(spo2-ratio-export tools/Spo2RatioExport.cpp)
 target_link_libraries(spo2-ratio-export PRIVATE monitor_core)
 
@@ -191,7 +185,6 @@ enable_testing()
 function(add_monitor_test name)
     add_executable(${name} tests/${name}.cpp)
     target_link_libraries(${name} PRIVATE monitor_core Qt6::Test)
-    # tests/data e model/ são lidos direto do código-fonte
     target_compile_definitions(${name} PRIVATE
         MONITOR_NEWS2_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
     )

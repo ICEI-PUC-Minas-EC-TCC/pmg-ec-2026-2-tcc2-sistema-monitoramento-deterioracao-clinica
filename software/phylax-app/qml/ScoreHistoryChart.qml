@@ -1,7 +1,5 @@
 import QtQuick
 
-// Barras do NEWS2 por janela de 30 min, com as linhas de limiar 5 (urgente) e 7 (emergência).
-// values: lista de inteiros; -1 = sem dado na janela.
 Item {
     id: chart
 

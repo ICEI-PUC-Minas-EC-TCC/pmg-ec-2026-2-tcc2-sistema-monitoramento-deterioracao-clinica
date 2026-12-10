@@ -8,13 +8,9 @@
 
 #include <memory>
 
-// Traço da aquisição num CSV, com o tempo em ms desde a abertura:
-//   s,ms,red,ir,contato,curva_pleth,curva_resp(;)  — cada amostra de 25 Hz
-//   p,ms,fc,spo2,fr,fc_processor,fc_pipeline,fr_bruta,correcao,amostras_perdidas  — publicação
 class CsvAcquisitionTrace : public AcquisitionTrace
 {
 public:
-    // nulo quando o arquivo não abre
     static std::unique_ptr<CsvAcquisitionTrace> open(const QString& path);
 
     void recordSample(

@@ -1,25 +1,3 @@
-"""Prepara os dados brutos de um encounter do OpenOximetry para validação.
-
-Gera, a partir de <id>_ppg.dat/.hea (sinal PPG bruto, formato WFDB) e
-<id>_2hz.csv (referências de vários dispositivos, 2 Hz), três arquivos:
-
-  <id>_ppg_prepared.csv        timestamp_abs, red_signal, ir_signal
-  <id>_ppg_prepared.meta       sample_rate_hz=<taxa real, lida do .hea>
-                                raw_intensity=true
-  <id>_reference_prepared.csv  timestamp_abs, spo2_ref, hr_ref, rr_ref
-
-O .meta é o formato comum de entrada do pipeline C++ (ver README, seção 4):
-sample_rate_hz vem de record.fs (wfdb), não hardcoded. raw_intensity=true
-porque o canal IR do OpenOximetry é a intensidade bruta do fotodetector.
-
-Ferramenta offline de preparação de dados (Python puro) — não faz parte do
-pipeline C++ embarcado, só alimenta a etapa de validação (fora de escopo aqui).
-
-Uso (rode a partir deste diretório, scripts/openoximetry, ou ajuste --data-dir/
---out-dir):
-    python prepare_openoximetry_data.py <encounter_id_ou_caminho> [--data-dir DIR] [--out-dir DIR]
-"""
-
 import argparse
 from pathlib import Path
 
@@ -30,17 +8,13 @@ RED_SIGNAL_NAME = "Red Signal"
 IR_SIGNAL_NAME = "IR Signal"
 TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
-
 def resolve_encounter(encounter, data_dir):
-    """Aceita um id de encounter (procurado em data_dir) ou um caminho/prefixo
-    direto, com ou sem o sufixo _ppg / _2hz.csv."""
     path = Path(encounter)
     name = path.name
     for suffix in ("_ppg", "_2hz.csv"):
         if name.endswith(suffix):
             name = name[: -len(suffix)]
 
-    # Sem componente de diretório no argumento (id "puro"): procura em data_dir.
     directory = path.parent if str(path.parent) != "." else Path(data_dir)
     base = directory / name
 
@@ -54,17 +28,12 @@ def resolve_encounter(encounter, data_dir):
 
     return base.name, ppg_record, reference_csv
 
-
 def load_ppg(ppg_record_path, reference_start_timestamp):
     record = wfdb.rdrecord(str(ppg_record_path))
 
     red_index = record.sig_name.index(RED_SIGNAL_NAME)
     ir_index = record.sig_name.index(IR_SIGNAL_NAME)
 
-    # O .hea só tem a hora (sem data); a data vem da primeira amostra do _2hz. Se
-    # compor a data da referência com a hora do PPG resultar num instante
-    # posterior à própria referência, a meia-noite ficou entre os dois: o PPG
-    # (que começa um pouco antes, por warm-up do sensor) começou no dia anterior.
     start_datetime = pd.Timestamp.combine(reference_start_timestamp.date(), record.base_time)
     if start_datetime > reference_start_timestamp:
         start_datetime -= pd.Timedelta(days=1)
@@ -78,7 +47,6 @@ def load_ppg(ppg_record_path, reference_start_timestamp):
         "ir_signal": record.p_signal[:, ir_index],
     })
     return ppg_df, record.fs
-
 
 def load_reference(reference_csv_path):
     df = pd.read_csv(reference_csv_path)
@@ -107,7 +75,6 @@ def load_reference(reference_csv_path):
         "rr_ref": rr_ref,
     })
 
-
 def print_summary(encounter_id, ppg_df, reference_df):
     ppg_duration_s = (ppg_df["timestamp_abs"].iloc[-1] - ppg_df["timestamp_abs"].iloc[0]).total_seconds()
 
@@ -120,7 +87,6 @@ def print_summary(encounter_id, ppg_df, reference_df):
         filled = reference_df[column].notna().sum()
         print(f"  {column}: {filled} de {len(reference_df)} linhas preenchidas "
               f"({100 * filled / len(reference_df):.1f}%)")
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -152,7 +118,6 @@ def main():
     print(f"salvo em {reference_out_path}")
 
     print_summary(encounter_id, ppg_df, reference_df)
-
 
 if __name__ == "__main__":
     main()

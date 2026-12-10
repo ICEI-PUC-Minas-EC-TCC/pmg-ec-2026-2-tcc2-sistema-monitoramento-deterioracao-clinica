@@ -1,21 +1,8 @@
-"""Gera uma cópia dos registros preparados reamostrada para a taxa do equipamento.
-
-O MAX30102 entrega 25 amostras/s ao app (100 Hz com média de 4 no próprio chip). Para
-comparar os métodos nessa condição, cada bloco de N amostras da base vira uma, pela média,
-como faz o sensor. A taxa de origem precisa ser múltipla da de destino.
-
-Uso:
-    python prepare_device_rate.py <prepared_dir> <saida_dir> [--rate 25]
-
-Copia também as referências (*_reference*.csv), que não dependem da taxa do PPG.
-"""
-
 import argparse
 import shutil
 from pathlib import Path
 
 import pandas as pd
-
 
 def read_meta(path):
     meta = {}
@@ -24,7 +11,6 @@ def read_meta(path):
             key, value = line.split("=", 1)
             meta[key] = value
     return meta
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -60,7 +46,6 @@ def main():
         for reference in prepared_dir.glob(ppg_csv.name.replace("_ppg_prepared.csv", "_reference*.csv")):
             shutil.copy(reference, out_dir / reference.name)
         print(f"{ppg_csv.name}: {source_rate} Hz -> {args.rate} Hz ({len(reduced)} amostras)")
-
 
 if __name__ == "__main__":
     main()

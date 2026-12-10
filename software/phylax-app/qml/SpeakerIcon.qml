@@ -1,6 +1,5 @@
 import QtQuick
 
-// Alto-falante; com isCrossed, cortado (modo mudo).
 Canvas {
     id: icon
 

@@ -2,8 +2,6 @@
 
 #include <QObject>
 
-// Fronteira com os sensores. A implementação real lerá o MAX30102 (I2C, PPG: FC, SpO2, FR) e o
-// DS18B20 (1-Wire, temperatura); são sensores independentes, por isso os sinais são separados.
 class VitalSignsSource : public QObject
 {
     Q_OBJECT

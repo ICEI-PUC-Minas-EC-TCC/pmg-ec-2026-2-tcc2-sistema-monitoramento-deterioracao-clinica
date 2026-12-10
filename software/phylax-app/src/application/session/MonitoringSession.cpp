@@ -35,7 +35,6 @@ QString oxygenDescription(bool isOnSupplementalOxygen)
     return isOnSupplementalOxygen ? QStringLiteral("O₂ suplementar")
                                   : QStringLiteral("ar ambiente");
 }
-
 }
 
 MonitoringSession::MonitoringSession(
@@ -118,7 +117,6 @@ void MonitoringSession::recordPulseOximetry(
         return;
     }
     m_forecast.recordPulseOximetry(heartRate, oxygenSaturation, respiratoryRate);
-    // fim do minuto de medição: o NEWS2 fecha com os valores que acabaram de aparecer
     if(wasMeasuring)
     {
         takeSnapshot(now);

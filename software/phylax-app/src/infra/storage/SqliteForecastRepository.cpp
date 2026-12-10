@@ -38,7 +38,6 @@ bool execute(QSqlQuery& query)
     }
     return true;
 }
-
 }
 
 std::unique_ptr<SqliteForecastRepository> SqliteForecastRepository::open(

@@ -3,7 +3,6 @@
 #include <QObject>
 #include <QQmlEngine>
 
-// Estado do teclado numérico do registro manual de PA sistólica.
 class PressureEntry : public QObject
 {
     Q_OBJECT

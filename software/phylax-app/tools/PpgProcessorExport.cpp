@@ -1,15 +1,3 @@
-// Roda o PpgProcessor do app sobre um CSV preparado pelos scripts de validação do
-// ppg-pipeline e exporta FC e FR por janela no mesmo formato do pipeline, para que
-// software/ppg-pipeline/scripts/bidmc/run_bidmc_validation.py avalie os dois métodos com o
-// mesmo protocolo (passe este executável em --tcc-binary).
-//
-// Entrada (variáveis de ambiente, como no pipeline):
-//   PPG_MOCK_FILE          CSV com a coluna ir_signal (red_signal opcional) + .meta ao lado
-//   PPG_PARAM_EXPORT_PATH  CSV de saída
-//
-// O PpgProcessor trabalha a 25 Hz, a taxa que o MAX30102 entrega ao app; uma entrada com taxa
-// múltipla de 25 é reduzida por média de blocos, como a média de amostras do próprio sensor.
-
 #include "application/monitoring/PpgProcessor.h"
 
 #include <cmath>
@@ -24,9 +12,6 @@
 namespace
 {
 
-// Bases públicas não trazem intensidade bruta do fotodetector (raw_intensity=false) e ficam
-// abaixo do limiar de contato do app; um nível DC fixo faz o registro inteiro valer como
-// dedo presente. Não muda frequência nem forma do pulso.
 constexpr double ContactLevelOffset = 100000.0;
 constexpr int ProcessorRateHz = 25;
 constexpr int HopSeconds = 5;
@@ -67,7 +52,6 @@ void writeOptional(std::ofstream& file, std::optional<int> value)
         file << *value;
     }
 }
-
 }
 
 int main()
@@ -150,7 +134,6 @@ int main()
         processor.addSample(sample);
         ++processedSamples;
 
-        // mesma grade de janelas do pipeline: primeira saída com 60 s de sinal, depois a cada 5 s
         const bool isWindowEnd = processedSamples >= RespiratoryWindowSeconds * ProcessorRateHz
             && processedSamples % (HopSeconds * ProcessorRateHz) == 0;
         if(!isWindowEnd)

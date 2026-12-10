@@ -7,13 +7,11 @@
 namespace
 {
 
-// sequência conhecida: a amostra i tem vermelho 1000 + i e IR 50000 + 10·i
 PpgSample knownSample(int index)
 {
     return PpgSample{uint32_t(1000 + index), uint32_t(50000 + 10 * index)};
 }
 
-// média esperada do bloco b de 4 amostras consecutivas da sequência conhecida
 PpgSample expectedBlockAverage(int block)
 {
     uint64_t redSum = 0;
@@ -26,7 +24,6 @@ PpgSample expectedBlockAverage(int block)
     return PpgSample{uint32_t(redSum / 4), uint32_t(infraredSum / 4)};
 }
 
-// entrega a sequência conhecida em leituras com as quantidades dadas, como o sensor faria
 std::vector<PpgSample> decimateInReads(PpgDecimator& decimator, const std::vector<int>& reads)
 {
     std::vector<PpgSample> output;
@@ -40,7 +37,6 @@ std::vector<PpgSample> decimateInReads(PpgDecimator& decimator, const std::vecto
     }
     return output;
 }
-
 }
 
 class PpgDecimatorTest : public QObject
@@ -94,7 +90,6 @@ void PpgDecimatorTest::test_keepsTheIncompleteBlockForTheNextRead()
     PpgDecimator decimator(4);
     std::vector<PpgSample> output;
 
-    // primeira leitura: 6 amostras -> 1 bloco, sobram 2
     for(int index = 0; index < 6; ++index)
     {
         decimator.add(knownSample(index), output);
@@ -102,7 +97,6 @@ void PpgDecimatorTest::test_keepsTheIncompleteBlockForTheNextRead()
     QCOMPARE(output.size(), size_t(1));
     QCOMPARE(decimator.pendingCount(), 2);
 
-    // segunda leitura: 2 amostras completam o bloco das 2 que sobraram
     for(int index = 6; index < 8; ++index)
     {
         decimator.add(knownSample(index), output);
@@ -116,7 +110,6 @@ void PpgDecimatorTest::test_keepsTheIncompleteBlockForTheNextRead()
 void PpgDecimatorTest::test_noSampleIsLostAcrossReadsThatAreNotMultiplesOfFour()
 {
     PpgDecimator decimator(4);
-    // leituras irregulares, como no polling de 40 ms a 100 Hz: 103 amostras no total
     const std::vector<int> reads = {3, 5, 4, 1, 7, 2, 9, 4, 6, 3, 30, 1, 28};
     int total = 0;
     for(int count : reads)
@@ -126,11 +119,9 @@ void PpgDecimatorTest::test_noSampleIsLostAcrossReadsThatAreNotMultiplesOfFour()
 
     const std::vector<PpgSample> output = decimateInReads(decimator, reads);
 
-    // todas as amostras viram médias, a não ser as do último bloco ainda incompleto
     QCOMPARE(int(output.size()) * 4 + decimator.pendingCount(), total);
     QCOMPARE(output.size(), size_t(total / 4));
     QCOMPARE(decimator.pendingCount(), total % 4);
-    // e cada média é a de 4 amostras consecutivas da sequência, sem pular nem repetir nenhuma
     for(int block = 0; block < int(output.size()); ++block)
     {
         QCOMPARE(output[size_t(block)].red, expectedBlockAverage(block).red);
@@ -143,7 +134,6 @@ void PpgDecimatorTest::test_averageTruncatesLikeIntegerDivision()
     PpgDecimator decimator(4);
     std::vector<PpgSample> output;
 
-    // soma 7 -> 1,75 -> 1; soma 11 -> 2,75 -> 2
     decimator.add({1, 2}, output);
     decimator.add({2, 3}, output);
     decimator.add({2, 3}, output);

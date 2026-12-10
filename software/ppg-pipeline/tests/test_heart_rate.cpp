@@ -9,8 +9,6 @@ namespace {
 constexpr double PI = 3.14159265358979323846;
 constexpr double TOLERANCE_BPM = 2.0;
 
-// Onda periódica sintética na taxa de amostragem do projeto, simulando um canal
-// infravermelho já filtrado (zero-mean) com FC conhecida.
 PPGBuffer make_synthetic_window(double bpm) {
     PPGBuffer buffer = make_ppg_buffer(PPG_SAMPLE_RATE_HZ);
     double frequency_hz = bpm / 60.0;
@@ -47,8 +45,7 @@ bool check_heart_rate(double expected_bpm) {
                << " bpm, " << result.peak_count << " picos)\n";
     return true;
 }
-
-} // namespace
+}
 
 int main() {
     bool ok_60_bpm = check_heart_rate(60.0);

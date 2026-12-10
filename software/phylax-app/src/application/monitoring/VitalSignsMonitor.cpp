@@ -4,7 +4,6 @@ namespace
 {
 
 constexpr int TrendWindowReadings = 15;
-
 }
 
 VitalSignsMonitor::VitalSignsMonitor()
@@ -25,7 +24,6 @@ bool VitalSignsMonitor::recordPulseOximetry(
     {
         return false;
     }
-    // a fonte simulada não avisa o contato: a medição começa na primeira leitura
     if(!m_contactStartedAt)
     {
         m_contactStartedAt = now;
@@ -37,8 +35,6 @@ bool VitalSignsMonitor::recordPulseOximetry(
     m_hasStabilized = true;
     m_hasEverHadContact = true;
     m_lastOptical = OpticalReading{heartRate, oxygenSaturation, respiratoryRate, now};
-    // 0 = o sensor não fechou a medida (FR com perfusão baixa, por exemplo): fica fora da
-    // tendência
     if(heartRate > 0)
     {
         m_heartRateTrend.addReading(heartRate, now);
@@ -84,14 +80,11 @@ VitalSignsMonitor::ContactChange VitalSignsMonitor::recordFingerContact(
     }
     m_hasFingerContact = hasFingerContact;
     m_contactStartedAt.reset();
-    // sem dedo, a última leitura fica para o "último às" da tela
     if(hasFingerContact)
     {
         m_lastOptical.reset();
         m_contactStartedAt = now;
     }
-    // Ao ligar sem dedo o monitor só aguarda; "sem contato" é alarme técnico apenas quando
-    // havia leitura e o dedo saiu.
     if(!m_hasEverHadContact)
     {
         m_hasEverHadContact = hasFingerContact;
@@ -124,7 +117,6 @@ VitalSample VitalSignsMonitor::sample(qint64 now) const
     VitalSample sample;
     sample.takenAt = now;
     sample.hasFingerContact = hasOpticalReading();
-    // sem temperatura (DS18B20 ausente) a amostra vale pelos sinais ópticos; 0 = sem leitura
     sample.vitals.temperature = temperature().value_or(0.0);
     if(m_lastOptical)
     {

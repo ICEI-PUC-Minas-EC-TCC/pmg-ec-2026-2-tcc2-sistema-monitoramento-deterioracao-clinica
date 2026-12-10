@@ -4,9 +4,6 @@
 #include <QQuickPaintedItem>
 #include <QVariantList>
 
-// Linha de tendência de um parâmetro. Pontos em coordenadas normalizadas: x de 0 a 1000
-// (início a fim do período) e y de 0 a 100 (topo a base do eixo), como devolvidos pelo
-// MonitorController::trends. A faixa sombreada marca os valores que pontuam 0 no NEWS2.
 class TrendPlotItem : public QQuickPaintedItem
 {
     Q_OBJECT

@@ -8,7 +8,6 @@ namespace {
 
 constexpr double PI_CONST = 3.14159265358979323846;
 
-// Onda periódica sintética no canal IR, com N picos conhecidos (um por período).
 PPGBuffer make_synthetic_window(double frequency_hz) {
     PPGBuffer buffer = make_ppg_buffer(PPG_SAMPLE_RATE_HZ);
 
@@ -23,7 +22,6 @@ PPGBuffer make_synthetic_window(double frequency_hz) {
 }
 
 bool check_known_peak_count() {
-    // 1.5 Hz por PPG_WINDOW_SECONDS_HR_SPO2 (30s) -> 45 ciclos -> ~45 picos esperados.
     double frequency_hz = 1.5;
     PPGBuffer buffer = make_synthetic_window(frequency_hz);
     PPGWindowView window = last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ));
@@ -37,7 +35,6 @@ bool check_known_peak_count() {
         return false;
     }
 
-    // Cada pico deve estar perto do topo do seno (amplitude ~1.0) e espaçado ~1/frequency_hz segundos.
     for (size_t i = 0; i < peaks.size(); i++) {
         if (peaks[i].amplitude < 0.9) {
             std::cerr << "FALHOU: pico " << i << " com amplitude " << peaks[i].amplitude << ", esperado perto de 1.0\n";
@@ -58,8 +55,7 @@ bool check_known_peak_count() {
               << "), posições e amplitudes plausíveis\n";
     return true;
 }
-
-} // namespace
+}
 
 int main() {
     if (check_known_peak_count()) {

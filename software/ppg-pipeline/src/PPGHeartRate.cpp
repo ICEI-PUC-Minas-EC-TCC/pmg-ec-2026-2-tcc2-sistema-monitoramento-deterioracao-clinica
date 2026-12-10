@@ -13,8 +13,7 @@ double median_of(std::vector<double> values) {
     }
     return (values[n / 2 - 1] + values[n / 2]) / 2.0;
 }
-
-} // namespace
+}
 
 PPGHeartRateResult calculate_heart_rate(PPGWindowView window, int sample_rate_hz) {
     std::vector<PPGPeak> peaks = detect_peaks(window, PPGChannel::Ir, sample_rate_hz).peaks;

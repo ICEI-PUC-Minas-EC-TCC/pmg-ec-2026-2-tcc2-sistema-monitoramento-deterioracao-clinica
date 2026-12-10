@@ -1,6 +1,5 @@
 import QtQuick
 
-// Texto padrão: Plex Condensed com numerais tabulares, para os valores alinharem.
 Text {
     property bool isMono: false
 

@@ -8,20 +8,10 @@
 #include <optional>
 #include <vector>
 
-// FR pelas três modulações respiratórias do PPG (Karlen et al., 2013): linha de base (RIIV),
-// amplitude do pulso (RIAV) e intervalo entre batimentos (RIFV). As séries de amplitude e
-// intervalo são interpoladas entre batimentos regulares a 5 Hz; as três são filtradas a
-// 0,13–0,6 Hz (7,8–36 irpm, acima das ondas de Mayer de ~0,1 Hz). A cada 5 s, em janelas de
-// 32 s, os espectros normalizados (Hann) das três são somados e a FR é o pico, publicado só se
-// for um máximo local fora da borda da banda e concentrar a potência. O espectro novo entra com
-// peso 0,4 na média dos anteriores e a saída é a mediana das 3 últimas estimativas.
 class RespiratoryRateEstimator
 {
 public:
-    // uma amostra de 5 Hz durante o aquecimento do contato: só conta o tempo
     void skipBaselineSample();
-    // uma amostra de 5 Hz da linha de base já invertida; heartRate decide se há batimentos
-    // suficientes por respiração para usar amplitude e intervalo
     void addBaselineSample(double invertedBaseline, std::optional<int> heartRate);
     void addRegularBeat(double beatSeconds, double relativeAmplitude, double intervalSeconds);
 

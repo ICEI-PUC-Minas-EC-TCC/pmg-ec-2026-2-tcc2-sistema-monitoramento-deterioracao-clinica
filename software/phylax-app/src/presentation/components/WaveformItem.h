@@ -8,10 +8,6 @@
 #include <QQuickPaintedItem>
 #include <QTimer>
 
-// Curva em varredura, como nos monitores clínicos: a cada quadro desenha só os pixels novos e
-// apaga uma faixa à frente — barato no Raspberry Pi. Com liveChannel apontando para um canal
-// que tem amostras do sensor (LiveSignalBuffer), desenha o sinal real; sem amostras (build com
-// mock), a forma de onda é sintetizada a partir da frequência.
 class WaveformItem : public QQuickPaintedItem
 {
     Q_OBJECT

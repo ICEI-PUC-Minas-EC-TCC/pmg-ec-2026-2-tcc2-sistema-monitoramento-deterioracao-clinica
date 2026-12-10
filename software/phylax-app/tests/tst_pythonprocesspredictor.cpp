@@ -46,11 +46,8 @@ HourlyVitals hour(double respiratoryRate, double oxygenSaturation, std::optional
                      inspiredOxygen};
     return vitals;
 }
-
 }
 
-// O processo Python do preditor: o que vai pelo stdin, como a saída é lida e o que acontece
-// quando o processo falha, demora ou nem inicia.
 class PythonProcessPredictorTest : public QObject
 {
     Q_OBJECT
@@ -171,7 +168,6 @@ void PythonProcessPredictorTest::test_missingInterpreterIsAnError()
 
 void PythonProcessPredictorTest::test_machineLearningPredictorAnswersTheExportedExample()
 {
-    // o script de verdade precisa de numpy, scipy e xgboost (os mesmos do treino)
     if(QProcess::execute(QStringLiteral("python3"),
                          {QStringLiteral("-c"), QStringLiteral("import xgboost")}) != 0)
     {
@@ -182,7 +178,6 @@ void PythonProcessPredictorTest::test_machineLearningPredictorAnswersTheExported
         QStringLiteral(MONITOR_NEWS2_SOURCE_DIR "/prediction/predict_deterioration.py")
     );
 
-    // o exemplo do news2Predictor.py: t-1 e t
     Answer answer;
     run(predictor,
         {hour(18, 96, 125, 88, 37.2, 0.21), hour(23, 93, 108, 104, 38.1, 0.21)},

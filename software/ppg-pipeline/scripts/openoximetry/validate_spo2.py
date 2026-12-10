@@ -1,30 +1,14 @@
-"""Valida o SpO2 calculado pelo pipeline C++ contra a referência do OpenOximetry.
-
-Chamada fina de ppg_validation.validate_parameter() com os nomes específicos de
-SpO2 — a lógica de alinhamento/métricas/categorias é compartilhada com
-validate_heart_rate.py.
-
-Uso:
-    python validate_spo2.py <ppg_parameters.csv> <reference.csv> --start-time <data/caminho> [--out-dir DIR]
-
-(rode a partir da raiz do projeto, ou os caminhos relativos default de --out-dir
-não vão bater -- ver debug_output/openoximetry/<encounter>)
-"""
-
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
-from ppg_validation import derive_prefix, resolve_start_time, validate_parameter  # noqa: E402
-
+from ppg_validation import derive_prefix, resolve_start_time, validate_parameter
 
 def encounter_id_from_reference(reference_csv_path):
-    """<id>_reference_prepared.csv -> <id> (mesma convenção de derive_prefix)."""
     stem = Path(reference_csv_path).stem
     suffix = "_reference_prepared"
     return stem[: -len(suffix)] if stem.endswith(suffix) else stem
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -53,7 +37,6 @@ def main():
     print(f"salvo em {summary_path}")
     print()
     print(summary_df.to_string(index=False))
-
 
 if __name__ == "__main__":
     main()

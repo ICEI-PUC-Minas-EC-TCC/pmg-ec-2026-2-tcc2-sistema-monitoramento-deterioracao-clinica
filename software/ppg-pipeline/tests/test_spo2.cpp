@@ -9,8 +9,6 @@ namespace {
 constexpr double PI_CONST = 3.14159265358979323846;
 constexpr double TOLERANCE_SPO2 = 0.5;
 
-// Janela sintética com DC/AC independentes por canal. red_ac_amplitude/ir_ac_amplitude
-// são a amplitude do seno (não o pico-a-pico) -- PI de um canal = (2*amplitude)/dc.
 PPGBuffer make_synthetic_window(double red_dc, double red_ac_amplitude, double ir_dc, double ir_ac_amplitude) {
     PPGBuffer buffer = make_ppg_buffer(PPG_SAMPLE_RATE_HZ);
     uint32_t red_raw_dc = static_cast<uint32_t>(red_dc);
@@ -28,9 +26,6 @@ PPGBuffer make_synthetic_window(double red_dc, double red_ac_amplitude, double i
 }
 
 bool check_known_r_gives_expected_spo2() {
-    // ir: DC=50000, AC pico-a-pico=1000 -> PI_ir=2%
-    // red: DC=50000, AC pico-a-pico=500  -> PI_red=1%
-    // R = PI_red/PI_ir = 0.5 -> SpO2 = 110 - 25*0.5 = 97.5%
     PPGBuffer buffer = make_synthetic_window(50000.0, 250.0, 50000.0, 500.0);
     auto result = calculate_spo2(last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ)));
 
@@ -52,9 +47,6 @@ bool check_known_r_gives_expected_spo2() {
 }
 
 bool check_implausible_r_returns_nullopt() {
-    // ir: DC=50000, AC pico-a-pico=1000 -> PI_ir=2%
-    // red: DC=50000, AC pico-a-pico=100 -> PI_red=0.2%
-    // R = 0.002/0.02 = 0.1 -> SpO2 = 110 - 2.5 = 107.5% (acima de 100%, implausivel)
     PPGBuffer buffer = make_synthetic_window(50000.0, 50.0, 50000.0, 500.0);
     auto result = calculate_spo2(last_window(buffer, seconds_to_samples(PPG_WINDOW_SECONDS_HR_SPO2, PPG_SAMPLE_RATE_HZ)));
 
@@ -66,8 +58,7 @@ bool check_implausible_r_returns_nullopt() {
     std::cout << "OK: R que resultaria em SpO2 > 100% foi corretamente descartado (nullopt)\n";
     return true;
 }
-
-} // namespace
+}
 
 int main() {
     bool ok_known = check_known_r_gives_expected_spo2();

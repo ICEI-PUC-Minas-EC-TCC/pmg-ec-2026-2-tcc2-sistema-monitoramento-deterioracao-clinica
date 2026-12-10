@@ -1,25 +1,12 @@
-"""Uma execução da predição para o monitor-news2: lê as horas do monitoramento, roda o preditor do
-machine-learning (edge/news2Predictor.py, sem alterações) e encerra.
-
-Entrada (stdin, JSON): {"horas": [{"Resp": 18, "O2Sat": 96, "SBP": null, "HR": 88,
-"Temp": 37.2, "FiO2": 0.21}, ...]}, em ordem, uma leitura por hora do monitoramento, com null para o
-sinal vital não medido na hora.
-
-Saída (stdout, JSON): o dicionário do News2Predictor.predict para a última hora
-(probabilidade, alerta, limiar, news2_atual, horizonte_horas), ou {"probabilidade": null,
-"faltando": [...]} enquanto não há t e t-1 completas. Erro: mensagem no stderr e código 1.
-"""
 import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "edge"))
 
-from news2Predictor import StreamingNews2Predictor, VITALS  # noqa: E402
-
+from news2Predictor import StreamingNews2Predictor, VITALS
 
 def never_measured(hours, ranges):
-    """Sinais vitais sem nenhuma leitura plausível no monitoramento (FiO2 ausente é ar ambiente)."""
     missing = []
     for name in VITALS:
         if name == "FiO2":
@@ -28,7 +15,6 @@ def never_measured(hours, ranges):
         if not any(hour.get(name) is not None and low <= hour[name] <= high for hour in hours):
             missing.append(name)
     return missing
-
 
 def main():
     hours = json.load(sys.stdin)["horas"]
@@ -39,7 +25,6 @@ def main():
     if result is None:
         result = {"probabilidade": None, "faltando": never_measured(hours, predictor.ranges)}
     json.dump(result, sys.stdout)
-
 
 if __name__ == "__main__":
     try:

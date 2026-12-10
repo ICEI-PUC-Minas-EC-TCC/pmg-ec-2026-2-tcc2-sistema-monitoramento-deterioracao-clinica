@@ -2,10 +2,6 @@ pragma Singleton
 
 import QtQuick
 
-// Tokens do design "Monitor NEWS2 v2" (oklch convertido para sRGB).
-// Cores de identidade dos parâmetros evitam amarelo, laranja e vermelho: cor de sinal nunca é
-// lida como gravidade. Gravidade usa a convenção da tabela RCP: 0 contorno, 1 amarelo,
-// 2 laranja, 3 vermelho, sempre com tinta escura sobre a cor.
 QtObject {
     readonly property color background: "#07080A"
     readonly property color waveBackground: "#0B0D10"

@@ -19,7 +19,6 @@ std::optional<int> rounded(std::optional<double> value)
     }
     return int(std::lround(*value));
 }
-
 }
 
 PipelineVitalsEstimator::PipelineVitalsEstimator(int sampleRateHz, Outputs outputs)
@@ -66,15 +65,12 @@ void PipelineVitalsEstimator::addSample(const PpgSample& sample)
 
 void PipelineVitalsEstimator::evaluateCardiacWindowWhileFilling()
 {
-    // mesma cadência do buffer cheio: com 30 s de sinal e depois a cada 5 s, até os 60 s
     const size_t filled = m_buffer.count;
     if(filled < m_heartRateWindowSamples
        || (filled - m_heartRateWindowSamples) % m_buffer.hop_samples != 0)
     {
         return;
     }
-    // last_window() lê o fim do vetor, que só faz sentido com o buffer cheio; durante o
-    // enchimento a janela são as últimas amostras recebidas
     const PPGWindowView heartRateWindow{
         m_buffer.samples.data() + (filled - m_heartRateWindowSamples),
         m_heartRateWindowSamples

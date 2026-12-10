@@ -1,11 +1,9 @@
 import QtQuick
 import MonitorNews2
 
-// Tela-mãe: onde o equipamento fica 99% do tempo. Não há rolagem — tudo cabe em 1024 × 600.
 Item {
     id: screen
 
-    // altura de uma linha de curva; o bloco de FC e SpO₂ ocupa duas
     readonly property int waveRowHeight: 88
 
     signal registerRequested()

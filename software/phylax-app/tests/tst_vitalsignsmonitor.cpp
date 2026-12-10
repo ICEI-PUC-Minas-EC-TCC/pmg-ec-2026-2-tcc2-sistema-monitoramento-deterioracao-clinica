@@ -7,11 +7,8 @@ namespace
 
 constexpr qint64 Start = 1'700'000'000'000;
 constexpr qint64 Stabilization = VitalSignsMonitor::StabilizationMilliseconds;
-
 }
 
-// O minuto de medição de cada contato do dedo: as leituras dele não valem e todos os valores
-// aparecem juntos ao fim dele.
 class VitalSignsMonitorTest : public QObject
 {
     Q_OBJECT

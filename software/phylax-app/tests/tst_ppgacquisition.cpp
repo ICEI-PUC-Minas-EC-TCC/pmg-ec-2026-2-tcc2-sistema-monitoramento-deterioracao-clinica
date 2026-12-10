@@ -8,9 +8,6 @@
 namespace
 {
 
-// Sensor de 100 Hz que entrega PPG sintético. Cada leitura devolve um bloco de 1 s de sinal,
-// para o teste não esperar o tempo real do batimento; failNextRead simula o sensor
-// desconectando.
 class FakePpgSensor : public PpgSensor
 {
 public:
@@ -57,7 +54,6 @@ public:
 private:
     bool m_isOpen = false;
 };
-
 }
 
 class PpgAcquisitionTest : public QObject

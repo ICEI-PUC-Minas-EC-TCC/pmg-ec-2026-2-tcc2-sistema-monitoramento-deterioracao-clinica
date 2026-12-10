@@ -6,8 +6,7 @@ namespace {
 double channel_value(const PPGWindowSample& sample, PPGChannel channel) {
     return channel == PPGChannel::Red ? sample.red_filtered : sample.ir_filtered;
 }
-
-} // namespace
+}
 
 PPGPeakDetectionResult detect_peaks(PPGWindowView window, PPGChannel channel, int sample_rate_hz) {
     std::vector<double> values;
