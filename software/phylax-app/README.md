@@ -40,9 +40,7 @@ não atrasam mais a leitura. Na thread de aquisição, o pior atraso é uma jane
 mutex. Se a FIFO transbordar mesmo assim, ela é lida inteira na leitura seguinte
 (`Max30102Fifo::availableSampleCount`).
 
-A escolha do i2c-dev está registrada no estudo comparativo i2c-dev × driver IIO do kernel, em
-`../../firmware/i2cdev-vs-iio-study`. O roteiro para validar a leitura a 100 Hz no
-equipamento está em `../../firmware/README.md`.
+O resultado da leitura a 100 Hz no equipamento está em `../../firmware/README.md`.
 
 Cada parâmetro vem do método que se saiu melhor na comparação na BIDMC e no sensor real
 (`../../docs/validation/ppg-algorithms-comparison.md`, `../ppg-pipeline/scripts/comparison`):

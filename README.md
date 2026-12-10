@@ -27,7 +27,7 @@ Tudo roda numa Raspberry Pi 3B+ com Linux gerado pelo Buildroot, sem servidor ex
 | [`software/ppg-pipeline/`](software/ppg-pipeline/) | biblioteca de processamento do PPG, usada pela aplicação |
 | [`machine-learning/`](machine-learning/) | treino e avaliação dos modelos e preditor da Raspberry Pi |
 | [`buildroot/`](buildroot/) | imagem Linux do dispositivo |
-| [`firmware/`](firmware/) | programas de bancada dos sensores e estudo i2c-dev × IIO |
+| [`firmware/`](firmware/) | programas de bancada dos sensores |
 | [`hardware/`](hardware/) | esquemático (KiCad), BOM e invólucro (CAD e fotos de montagem) |
 | [`docs/`](docs/) | artigo, slides, fotos e vídeos dos testes e dados de validação |
 
