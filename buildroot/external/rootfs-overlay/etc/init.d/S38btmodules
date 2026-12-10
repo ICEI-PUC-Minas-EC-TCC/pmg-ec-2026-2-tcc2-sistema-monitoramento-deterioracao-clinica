@@ -1,0 +1,17 @@
+#!/bin/sh
+# Sem udev/mdev nada carrega os modulos do Bluetooth pelo device tree: o hci_uart
+# (com o btbcm) sobe o radio na mini-UART e hidp/uhid entregam o teclado como
+# /dev/input/event*. Roda antes do S40bluetoothd.
+
+case "$1" in
+    start)
+        printf "Loading bluetooth modules: "
+        modprobe -a hci_uart btbcm hidp uhid && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac
